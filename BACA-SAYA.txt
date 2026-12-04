@@ -1,0 +1,26 @@
+TAKAR — prototipe sistem pendapatan dan biaya katering
+=======================================================
+
+Cara membuka
+  1. Jalankan Apache dari XAMPP Control Panel.
+  2. Buka http://localhost/takar/ di peramban.
+  (Bisa juga klik dua kali index.html tanpa XAMPP.)
+
+Isi folder
+  index.html          halaman masuk
+  *.html              20 halaman yang saling terhubung
+  assets/app.css      tampilan
+  assets/core.js      penyimpanan, tabel, laci, grafik, ekspor Excel
+  assets/pages-a.js   ringkasan, menu, porsi, tagihan, anggaran, laporan
+  assets/pages-b.js   pengajuan, pembelian, gudang, pembayaran, data master, panduan, penyedia, pendaftaran pelanggan
+  assets/seed.js      data awal yang dimuat aplikasi
+  data/db.json        data awal yang sama, dalam bentuk JSON yang mudah dibaca
+  assets/xlsx.full.min.js  pustaka ekspor/impor Excel (SheetJS), sudah lokal, tidak butuh internet
+
+Data
+  Perubahan saat demo disimpan di peramban (localStorage), bukan di server.
+  Untuk kembali ke kondisi awal: menu Ekspor & impor > Kembalikan data contoh.
+
+Yang asli dan yang contoh
+  Asli   : menu reguler 1-8 Desember 2026, pola kudapan, pola menu sehat (dari dokumen menu).
+  Contoh : tarif, jumlah porsi, harga bahan, pemasok, nama pengguna, dan seluruh transaksi.
