@@ -8,11 +8,11 @@ Cara membuka
 
 Isi folder
   index.html          halaman masuk
-  *.html              20 halaman yang saling terhubung
+  *.html              21 halaman yang saling terhubung (termasuk cetak.html untuk pengajuan dan surat jalan)
   assets/app.css      tampilan
   assets/core.js      penyimpanan, tabel, laci, grafik, ekspor Excel
-  assets/pages-a.js   ringkasan, menu, porsi, tagihan, anggaran, laporan
-  assets/pages-b.js   pengajuan, pembelian, gudang, pembayaran, data master, panduan, penyedia, pendaftaran pelanggan
+  assets/pages-a.js   ringkasan, menu, realisasi porsi, invoice, anggaran, laporan
+  assets/pages-b.js   pengajuan, nota pembelian, gudang, pembayaran, data master, panduan, penyedia, pendaftaran, cetak
   assets/seed.js      data awal yang dimuat aplikasi
   data/db.json        data awal yang sama, dalam bentuk JSON yang mudah dibaca
   assets/xlsx.full.min.js  pustaka ekspor/impor Excel (SheetJS), sudah lokal, tidak butuh internet
@@ -22,5 +22,15 @@ Data
   Untuk kembali ke kondisi awal: menu Ekspor & impor > Kembalikan data contoh.
 
 Yang asli dan yang contoh
-  Asli   : menu reguler 1-8 Desember 2026, pola kudapan, pola menu sehat (dari dokumen menu).
-  Contoh : tarif, jumlah porsi, harga bahan, pemasok, nama pengguna, dan seluruh transaksi.
+  Asli   : menu reguler 1-8 Desember 2026, pola snack dan wellness, kategori barang
+           dan sebagian harga dari rekap belanja November, bentuk surat jalan.
+  Contoh : tarif, jumlah porsi, supplier, nama pengguna, dan seluruh transaksi.
+           Foto yang diunggah tidak disimpan; hanya nama berkasnya masuk riwayat.
+
+Coba alurnya (ganti peran lewat "Lihat sebagai" di kanan atas)
+  1. Quality Control    : Pengajuan gudang > buka yang menunggu > ACC pengajuan
+  2. Admin Purchasing   : buka pengajuan yang sudah di-ACC > unggah foto > Simpan nota
+  3. Admin Gudang Site  : isi kolom Terima > unggah foto checklist > Barang diterima
+  4. Accounting HO      : Nota pembelian > Catat pembayaran
+  5. Quality Control    : Nota pembelian > Tandai sudah diaudit
+  6. Peakmeal Leader    : Realisasi porsi > ketik angka > tombol Riwayat

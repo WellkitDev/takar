@@ -60,15 +60,46 @@
   // ---------- data ----------
   const T = () => DB.tenants.find(t => t.id === DB.ui.tenantId) || DB.tenants[0];
   const ROLES = {
-    owner: { label: 'Pemilik / Admin perusahaan', pages: '*' },
-    gudang_site: { label: 'Admin gudang lokasi', pages: ['dashboard', 'pengajuan', 'gudang', 'barang', 'panduan'] },
-    purchasing: { label: 'Admin pembelian', pages: ['dashboard', 'pengajuan', 'pembelian', 'gudang', 'anggaran', 'barang', 'supplier', 'panduan'] },
-    accountant: { label: 'Akuntan kantor pusat', pages: ['dashboard', 'pembelian', 'pembayaran', 'anggaran', 'laporan', 'tagihan', 'supplier', 'panduan'] },
-    gudang_ho: { label: 'Admin gudang pusat', pages: ['dashboard', 'pengajuan', 'gudang', 'barang', 'panduan'] },
-    ops: { label: 'Admin operasional lokasi', pages: ['dashboard', 'menu', 'porsi', 'tagihan', 'panduan'] },
-    menu: { label: 'Penyusun menu', pages: ['dashboard', 'menu', 'panduan'] },
-    pimpinan: { label: 'Pimpinan (lihat saja)', pages: ['dashboard', 'laporan', 'tagihan', 'anggaran', 'panduan'] }
+    owner: { label: 'Owner', pages: '*' },
+    qc: { label: 'Quality Control', pages: ['dashboard', 'pengajuan', 'pembelian', 'anggaran', 'gudang', 'barang', 'laporan', 'panduan'] },
+    purchasing: { label: 'Admin Purchasing', pages: ['dashboard', 'pengajuan', 'pembelian', 'gudang', 'barang', 'supplier', 'panduan'] },
+    staff: { label: 'Staff', pages: ['dashboard', 'pembelian', 'menu', 'panduan'] },
+    accounting: { label: 'Accounting HO', pages: ['dashboard', 'pembelian', 'pembayaran', 'laporan', 'tagihan', 'supplier', 'panduan'] },
+    gudang_site: { label: 'Admin Gudang Site', pages: ['dashboard', 'pengajuan', 'gudang', 'barang', 'panduan'] },
+    gudang_ho: { label: 'Admin Gudang HO', pages: ['dashboard', 'pengajuan', 'gudang', 'barang', 'panduan'] },
+    peakmeal: { label: 'Peakmeal Leader', pages: ['dashboard', 'porsi', 'menu', 'panduan'] },
+    office_site: { label: 'Admin Office Site', pages: ['dashboard', 'porsi', 'pengajuan', 'panduan'] },
+    support: { label: 'Support Leader', pages: ['dashboard', 'panduan'] },
+    pjo: { label: 'PJO', ro: true, pages: ['dashboard', 'porsi', 'tagihan', 'gudang', 'anggaran', 'panduan'] },
+    deputi: { label: 'Deputi', ro: true, pages: ['dashboard', 'porsi', 'tagihan', 'gudang', 'anggaran', 'panduan'] }
   };
+  const role = (...r) => r.includes(DB.ui.role);
+  const ro = () => !!(ROLES[DB.ui.role] || {}).ro;
+  const siapa = () => { const u = T().users.find(x => x.peran === DB.ui.role); return (u ? u.nama + ' · ' : '') + (ROLES[DB.ui.role] || ROLES.owner).label; };
+  const kini = () => SEED.today + ' ' + new Date().toTimeString().slice(0, 5);
+  const catat = (dok, aksi, ket) => { (dok.log = dok.log || []).push({ t: kini(), oleh: siapa(), aksi, ket: ket || '' }); };
+  // tugas per peran: kuning = menunggu Anda, biru = dikerjakan orang lain, merah = bermasalah
+  function tugas(t) {
+    const w = (...r) => role('owner', ...r) ? 'yellow' : 'blue', out = [];
+    const pj = s => t.pengajuan.filter(p => p.status === s).length;
+    const add = (page, warna, n, teks, tab) => { if (n && can(page)) out.push({ page, warna, n, teks, tab }); };
+    add('pengajuan', w('qc'), pj('Diajukan'), 'pengajuan menunggu ACC Quality Control', 'Menunggu ACC');
+    add('pengajuan', w('purchasing'), pj('Disetujui'), 'pengajuan sudah di-ACC, menunggu nota Purchasing', 'Menunggu nota');
+    add('pengajuan', w('gudang_site'), pj('Diproses'), 'pengiriman menunggu diterima di site', 'Menunggu barang');
+    add('pengajuan', 'red', pj('Ditolak'), 'pengajuan ditolak', 'Ditolak');
+    const nt = t.pembelian.filter(p => p.status === 'Diterima');
+    add('pembelian', w('accounting'), nt.filter(p => p.bayar !== 'Lunas').length, 'nota belum dibayar', 'Belum dibayar');
+    add('pembelian', w('qc'), nt.filter(p => p.bayar === 'Lunas' && p.audit !== 'Sudah').length, 'nota lunas belum diaudit', 'Belum diaudit');
+    const kemarin = addDays(SEED.today, -1);
+    add('porsi', w('peakmeal'), new Set(t.porsi.filter(p => p.tanggal <= kemarin && p.tanggal.slice(0, 7) === SEED.today.slice(0, 7) && p.realisasi == null).map(p => p.tanggal + (idx(t.layanan)[p.layananId] || {}).waktu)).size, 'waktu makan belum diisi realisasinya', null);
+    add('barang', w('qc'), t.barang.filter(b => b.tinjau === 'Belum').length, 'barang baru belum ditinjau', null);
+    return out;
+  }
+  function kartuTugas(page) {
+    const list = tugas(T()).filter(x => x.page === page); if (!list.length) return null;
+    return h('div', { class: 'tugas' }, list.map(x => h('div', { class: 'tg ' + x.warna, onclick: x.tab ? () => { (GS[pageId + ':' + x.page] = GS[pageId + ':' + x.page] || {}).tabPilih = x.tab; render(); } : null },
+      h('b', null, x.n), h('span', null, x.teks), h('small', null, x.warna === 'yellow' ? 'Menunggu Anda' : x.warna === 'red' ? 'Perlu dilihat' : 'Dikerjakan peran lain'))));
+  }
   const can = p => { const r = ROLES[DB.ui.role] || ROLES.owner; return r.pages === '*' || r.pages.includes(p); };
   const inProj = pid => DB.ui.projectId === 'all' || pid === DB.ui.projectId;
   function tarifOf(t, pid, lid) {
@@ -84,12 +115,12 @@
   function bebanLines(t) {
     const G = idx(t.gudang), B = idx(t.barang), out = [];
     t.pembelian.forEach(p => {
-      const g = G[p.gudangId]; if (p.status !== 'Diterima' || !g || g.tipe !== 'Lokasi') return;
+      const g = G[p.gudangId]; if (p.status !== 'Diterima' || !g || g.tipe !== 'Site') return;
       p.items.forEach(i => out.push({ tanggal: p.tanggal, projectId: g.projectId, supplierId: p.supplierId, barangId: i.barangId, kategoriId: (B[i.barangId] || {}).kategoriId, qty: i.qty, nilai: i.qty * i.harga, sumber: 'Pembelian langsung', ref: p.no }));
     });
     t.transfer.forEach(x => {
       const g = G[x.ke]; if (x.status !== 'Diterima' || !g) return;
-      x.items.forEach(i => out.push({ tanggal: x.tanggal, projectId: g.projectId, supplierId: i.supplierId, barangId: i.barangId, kategoriId: (B[i.barangId] || {}).kategoriId, qty: i.qty, nilai: i.qty * i.harga, sumber: 'Dari gudang pusat', ref: x.no }));
+      x.items.forEach(i => out.push({ tanggal: x.tanggal, projectId: g.projectId, supplierId: i.supplierId, barangId: i.barangId, kategoriId: (B[i.barangId] || {}).kategoriId, qty: i.qty, nilai: i.qty * i.harga, sumber: 'Dari gudang HO', ref: x.no }));
     });
     return out;
   }
@@ -112,10 +143,10 @@
   // ---------- kerangka ----------
   const NAV = [
     { items: [['dashboard', 'Ringkasan', 'home']] },
-    { sec: 'Pendapatan', items: [['menu', 'Menu bulanan', 'cal'], ['porsi', 'Porsi harian', 'list'], ['tagihan', 'Tagihan', 'doc']] },
-    { sec: 'Biaya', items: [['anggaran', 'Anggaran', 'target'], ['pengajuan', 'Pengajuan gudang', 'inbox'], ['pembelian', 'Pembelian', 'cart'], ['gudang', 'Gudang & stok', 'box'], ['pembayaran', 'Pembayaran', 'wallet']] },
+    { sec: 'Pendapatan', items: [['menu', 'Menu bulanan', 'cal'], ['porsi', 'Realisasi porsi', 'list'], ['tagihan', 'Invoice', 'doc']] },
+    { sec: 'Biaya', items: [['anggaran', 'Anggaran', 'target'], ['pengajuan', 'Pengajuan gudang', 'inbox'], ['pembelian', 'Nota pembelian', 'cart'], ['gudang', 'Gudang & stok', 'box'], ['pembayaran', 'Pembayaran', 'wallet']] },
     { sec: 'Laporan', items: [['laporan', 'Laporan', 'chart']] },
-    { sec: 'Data master', items: [['barang', 'Barang', 'tag'], ['supplier', 'Pemasok', 'truck'], ['tarif', 'Layanan & tarif', 'doc'], ['proyek', 'Proyek & gudang', 'pin'], ['pengguna', 'Pengguna', 'users'], ['data', 'Ekspor & impor', 'swap']] },
+    { sec: 'Data master', items: [['barang', 'Barang', 'tag'], ['supplier', 'Supplier', 'truck'], ['tarif', 'Layanan & tarif', 'doc'], ['proyek', 'Proyek & gudang', 'pin'], ['pengguna', 'Pengguna', 'users'], ['data', 'Ekspor & impor', 'swap']] },
     { sec: 'Bantuan', items: [['panduan', 'Cara kerja & tanya jawab', 'help']] }
   ];
   const NAV_PROV = [{ sec: 'Penyedia layanan', items: [['penyedia', 'Pelanggan', 'building'], ['setup', 'Daftarkan pelanggan', 'plus'], ['panduan', 'Cara kerja & tanya jawab', 'help']] }];
@@ -137,10 +168,11 @@
     const ws = h('div', { class: 'ws', onclick: e => { e.stopPropagation(); pop.classList.toggle('on'); } },
       h('span', { class: 'ws-logo' }, prov ? 'T' : t.nama.replace(/^(PT|CV)\s+/i, '')[0]),
       h('span', { class: 'ws-name' }, prov ? 'Takar' : t.nama, h('div', { class: 'ws-sub' }, prov ? 'Panel penyedia layanan' : t.jenis + ' · ' + t.projects.length + ' proyek')), pop);
-    document.addEventListener('click', () => pop.classList.remove('on'));
-    const tunggu = t.pengajuan.filter(p => p.status === 'Diajukan').length;
-    const nav = h('nav', { class: 'nav' }, (prov ? NAV_PROV : NAV).map(s => [s.sec && h('div', { class: 'nav-sec' }, s.sec),
-      s.items.filter(i => prov || can(i[0])).map(i => h('a', { href: i[0] + '.html', class: i[0] === pageId ? 'on' : '' }, ic(i[2]), i[1], i[0] === 'pengajuan' && tunggu ? h('span', { class: 'badge' }, tunggu) : null))]));
+    document.addEventListener('click', e => { pop.classList.remove('on'); if (!e.target.closest('.side')) document.body.classList.remove('nav-open'); });
+    document.body.classList.remove('nav-open');
+    const tg = prov ? [] : tugas(t), lencana = p => sum(tg.filter(x => x.page === p && x.warna !== 'blue'), x => x.n), merah = p => tg.some(x => x.page === p && x.warna === 'red');
+    const nav = h('nav', { class: 'nav' }, (prov ? NAV_PROV : NAV).filter(s => prov || s.items.some(i => can(i[0]))).map(s => [s.sec && h('div', { class: 'nav-sec' }, s.sec),
+      s.items.filter(i => prov || can(i[0])).map(i => h('a', { href: i[0] + '.html', class: i[0] === pageId ? 'on' : '' }, ic(i[2]), i[1], lencana(i[0]) ? h('span', { class: 'badge' + (merah(i[0]) ? ' red' : '') }, lencana(i[0])) : null))]));
     const side = h('aside', { class: 'side' }, ws, nav, h('div', { class: 'side-foot' }, h('b', null, 'Takar · prototipe'), h('div', null, 'Data contoh, posisi ' + tgl(SEED.today))));
     const sec = (NAV.find(s => s.items.some(i => i[0] === pageId)) || {}).sec;
     const selP = h('select', { class: 'sel', onchange: e => { DB.ui.projectId = e.target.value; save(); render(); } }, h('option', { value: 'all' }, 'Semua proyek'), t.projects.map(p => h('option', { value: p.id }, p.nama)));
@@ -148,7 +180,7 @@
     const ms = months(t); if (!ms.includes(DB.ui.month)) DB.ui.month = ms[ms.length - 1];
     const selM = h('select', { class: 'sel', value: DB.ui.month, onchange: e => { DB.ui.month = e.target.value; save(); render(); } }, ms.map(m => h('option', { value: m }, bulan(m))));
     const selR = h('select', { class: 'sel', value: DB.ui.role, onchange: e => { DB.ui.role = e.target.value; save(); start(); } }, Object.entries(ROLES).map(([k, r]) => h('option', { value: k }, r.label)));
-    const top = h('div', { class: 'top' }, h('div', { class: 'crumb' }, prov ? 'Takar' : t.nama, sec ? ' / ' + sec : '', ' / ', h('b', null, P.title)), h('div', { class: 'sp' }),
+    const top = h('div', { class: 'top' }, h('button', { class: 'btn ghost hamb', title: 'Menu', onclick: e => { e.stopPropagation(); document.body.classList.toggle('nav-open'); } }, ic('list')), h('div', { class: 'crumb' }, prov ? 'Takar' : t.nama, sec ? ' / ' + sec : '', ' / ', h('b', null, P.title)), h('div', { class: 'sp' }),
       prov ? null : [h('label', null, 'Proyek', selP), h('label', null, 'Periode', selM), h('label', null, 'Lihat sebagai', selR)]);
     pageEl = h('div', { class: 'page' });
     app.append(h('div', { class: 'shell' }, side, h('div', { class: 'main' }, top, h('div', { class: 'content' }, pageEl))));
@@ -197,7 +229,10 @@
   const GS = {};
   function Grid(o) {
     const cols = o.columns, C = Object.fromEntries(cols.map(c => [c.key, c]));
-    const st = GS[pageId + ':' + o.id] || (GS[pageId + ':' + o.id] = { sort: o.sort || null, group: o.group || '', filt: {}, q: '', closed: {} });
+    const st = GS[pageId + ':' + o.id] = Object.assign({ sort: o.sort || null, group: o.group || '', filt: {}, q: '', closed: {}, tab: null }, GS[pageId + ':' + o.id] || {});
+    if (st.tabPilih) { st.tab = st.tabPilih; st.tabPilih = null; }
+    const tabs = o.tabs || null;
+    if (tabs && !tabs.some(x => x.label === st.tab)) st.tab = (tabs.find(x => x.untuk && x.untuk.includes(DB.ui.role) && o.rows().some(x.f)) || tabs.find(x => x.utama && o.rows().some(x.f)) || tabs[tabs.length - 1]).label;
     const raw = (c, r) => c.val ? c.val(r) : r[c.key];
     const txt = (c, r) => { const v = raw(c, r); return v == null ? '' : c.fmt ? c.fmt(v, r) : c.type === 'date' ? tgl(v) : String(v); };
     const isNum = c => ['rp', 'num', 'input', 'pct'].includes(c.type);
@@ -218,10 +253,11 @@
     bar.append(h('div', { class: 'sp' }));
     (o.actions || []).forEach(a => bar.append(h('button', { class: 'btn' + (a.pri ? ' pri' : ''), onclick: a.on }, a.icon && ic(a.icon), a.label)));
     if (o.exportName) bar.append(h('button', { class: 'btn', onclick: doExport }, ic('down'), 'Excel'));
-    if (o.onAdd) bar.append(h('button', { class: 'btn pri', onclick: o.onAdd }, ic('plus'), o.addLabel || 'Tambah'));
+    if (o.onAdd && !ro()) bar.append(h('button', { class: 'btn pri', onclick: o.onAdd }, ic('plus'), o.addLabel || 'Tambah'));
 
     function now() {
       let rs = o.rows().slice();
+      if (tabs) { const tb = tabs.find(x => x.label === st.tab); if (tb) rs = rs.filter(tb.f); }
       for (const k in st.filt) if (st.filt[k]) rs = rs.filter(r => txt(C[k], r) === st.filt[k]);
       if (st.q) { const q = st.q.toLowerCase(); rs = rs.filter(r => cols.some(c => !isNum(c) && txt(c, r).toLowerCase().includes(q))); }
       if (st.sort) { const c = C[st.sort.key], d = st.sort.dir; rs.sort((a, b) => { const x = raw(c, a), y = raw(c, b); return (x == null ? -Infinity : x) < (y == null ? -Infinity : y) ? -d : (x == null ? -Infinity : x) > (y == null ? -Infinity : y) ? d : 0; }); }
@@ -235,6 +271,7 @@
       else if (c.type === 'date') td.textContent = v ? tgl(v) : '—';
       else if (c.type === 'pill') { if (v != null && v !== '') td.append(h('span', { class: 'pill ' + ((c.colors && c.colors[v]) || '') }, v)); }
       else if (c.type === 'prog') { const p = v == null ? 0 : v; td.append(h('div', { class: 'progcell' }, h('div', { class: 'bar' + (p > 100 ? ' over' : '') }, h('i', { style: { width: Math.min(100, p) + '%' } })), h('span', null, v == null ? '—' : Math.round(p) + '%'))); }
+      else if (c.type === 'input' && ro()) td.textContent = num(v);
       else if (c.type === 'input') { const inp = h('input', { class: 'cellin', type: 'number', min: 0, placeholder: '—', onclick: e => e.stopPropagation(), onchange: e => { c.edit(r, e.target.value === '' ? null : +e.target.value); save(); draw(); if (o.onEdit) o.onEdit(); } }); inp.value = v == null ? '' : v; td.append(inp); }
       else { td.textContent = v == null ? '' : c.fmt ? c.fmt(v, r) : v; if (c.sub) { const s = c.sub(r); if (s) td.append(h('span', { class: 'sub' }, s)); } }
       return td;
@@ -265,7 +302,8 @@
       xlsx(o.exportName, [{ name: (o.sheet || o.exportName).slice(0, 31), aoa }]);
     }
     draw();
-    o.el.append(h('div', { class: 'grid' }, bar, wrap));
+    const tabEl = tabs ? h('div', { class: 'stabs' }, tabs.map(x => { const n = o.rows().filter(x.f).length; return h('div', { class: 'stab ' + (x.warna || '') + (st.tab === x.label ? ' on' : ''), onclick: () => { st.tab = x.label; render(); } }, x.label, h('i', null, n)); })) : null;
+    o.el.append(h('div', { class: 'grid' }, tabEl, bar, wrap));
     return { draw };
   }
 
@@ -302,7 +340,7 @@
     XLSX.writeFile(wb, name + '.xlsx'); toast('Berkas ' + name + '.xlsx diunduh');
   }
 
-  window.Takar = { SEED, KEY, get DB() { return DB; }, save, clone, h, ic, T, ROLES, can, inProj, tarifOf, pend, bebanLines, stok, nextNo, months, PAGES, start, render, drawer, closeDrawer, form, toast, Grid, bars, hbars, xlsx,
+  window.Takar = { SEED, KEY, get DB() { return DB; }, save, clone, h, ic, T, ROLES, can, role, ro, siapa, kini, catat, tugas, kartuTugas, inProj, tarifOf, pend, bebanLines, stok, nextNo, months, PAGES, start, render, drawer, closeDrawer, form, toast, Grid, bars, hbars, xlsx,
     D, iso, addDays, tgl, hari, bulan, num, rp, jt, idx, sum, uid, HARI, BLNP,
     reset() { try { localStorage.removeItem(KEY); } catch (e) { } location.href = 'dashboard.html'; },
     addTenant(t) { DB.tenants.push(t); DB.ui.tenantId = t.id; DB.ui.projectId = 'all'; DB.ui.role = 'owner'; save(); } };
