@@ -5,7 +5,7 @@
   const DB = K.DB, TODAY = K.SEED.today;
   const nm = (m, id) => (m[id] || {}).nama || '—';
   const role = K.role;
-  const ST = { Diajukan: 'yellow', Diproses: 'blue', Selesai: 'green', Dipesan: 'yellow', Diterima: 'green', Dikirim: 'blue', Belum: 'red', Lunas: 'green', HO: 'purple', Site: 'blue', Disetujui: 'blue', Ditolak: 'red', Sudah: 'green', Disahkan: 'green', 'Stok HO': 'purple', Aktif: 'green' };
+  const ST = { Diajukan: 'yellow', Diproses: 'blue', Selesai: 'green', Dipesan: 'yellow', Diterima: 'green', Dikirim: 'blue', Belum: 'red', Lunas: 'green', HO: 'purple', Site: 'blue', Disetujui: 'blue', Ditolak: 'red', Sudah: 'green', Disahkan: 'green', 'Stok HO': 'purple', Tambahan: 'orange', Dibayar: 'green', Terpakai: 'green', Baru: 'yellow', Ditangguhkan: 'red', Operasional: 'blue', 'Lain-lain': '', 'Luar budget': 'orange', Aktif: 'green' };
   const kv = pairs => h('dl', { class: 'kv' }, pairs.filter(Boolean).map(p => [h('dt', null, p[0]), h('dd', null, p[1])]));
   const pill = v => h('span', { class: 'pill ' + (ST[v] || '') }, v);
   const nilaiItems = (t, items) => { const B = idx(t.barang); return sum(items, i => i.qty * (i.harga != null ? i.harga : (B[i.barangId] || {}).harga || 0)); };
@@ -53,18 +53,19 @@
       const s = x => p => p.status === x;
       Grid({ el, id: 'pengajuan', rows, sort: { key: 'tanggal', dir: -1 }, filters: ['jenis'], exportName: 'Pengajuan-' + DB.ui.month, onOpen: openPJ, onAdd: role('owner', 'gudang_site', 'office_site', 'purchasing') ? () => formPJ(null) : null, addLabel: 'Buat pengajuan',
         tabs: [{ label: 'Menunggu ACC', warna: 'yellow', utama: true, untuk: ['qc'], f: s('Diajukan') }, { label: 'Menunggu nota', warna: 'yellow', utama: true, untuk: ['purchasing', 'staff'], f: s('Disetujui') }, { label: 'Menunggu barang', warna: 'blue', utama: true, untuk: ['gudang_site', 'gudang_ho'], f: s('Diproses') }, { label: 'Selesai', warna: 'green', f: s('Selesai') }, { label: 'Ditolak', warna: 'red', f: s('Ditolak') }, { label: 'Semua', f: () => true }],
-        columns: [{ key: 'no', label: 'No.', mono: true }, { key: 'jenis', label: 'Jenis', type: 'pill', colors: ST }, { key: 'tanggal', label: 'Order', type: 'date' }, { key: 'kirim', label: 'Kirim', type: 'date' },
+        columns: [{ key: 'no', label: 'No.', mono: true }, { key: 'jenis', label: 'Jenis', type: 'pill', colors: ST, val: r => r.induk ? 'Tambahan' : r.jenis }, { key: 'tanggal', label: 'Order', type: 'date' }, { key: 'kirim', label: 'Kirim', type: 'date' },
           { key: 'kebutuhan', label: 'Untuk kebutuhan', fmt: (v, r) => rentang(r) }, { key: 'gudang', label: 'Gudang', val: r => nm(G, r.gudangId) }, { key: 'pemohon', label: 'Pemohon' },
           { key: 'n', label: 'Baris', type: 'num', val: r => r.items.length }, { key: 'nilai', label: 'Perkiraan nilai', type: 'rp', sum: true, val: r => nilaiItems(t, r.items) }, { key: 'status', label: 'Status', type: 'pill', colors: ST }] });
     } };
-  function formPJ(pj) {
-    const t = T(), ho = t.gudang.find(g => g.tipe === 'HO'), sites = t.gudang.filter(g => g.tipe === 'Site');
+  function formPJ(pj, induk) {
+    const t = T(), alasan = h('input', { class: 'in', placeholder: 'mis. jumlah orang naik, barang rusak, ada event' }), segera = h('input', { type: 'checkbox' }), ho = t.gudang.find(g => g.tipe === 'HO'), sites = t.gudang.filter(g => g.tipe === 'Site');
     if (!sites.length) return toast('Isi dulu gudang site di Data master');
     const waktu = [...new Set(t.layanan.map(l => l.waktu).filter(Boolean))];
     const stokHO = pj ? pj.jenis === 'Stok HO' : role('purchasing') && !!ho;
     const f = form([{ key: 'jenis', label: 'Jenis', type: 'select', opts: [['Site', 'Kebutuhan site']].concat(ho ? [['Stok HO', 'Stok gudang HO']] : []) },
       { key: 'gudangId', label: 'Gudang tujuan', type: 'select', opts: t.gudang.map(g => [g.id, g.nama]) }, { key: 'kirim', label: 'Tanggal kirim', type: 'date' }],
-      pj || { jenis: stokHO ? 'Stok HO' : 'Site', gudangId: stokHO ? ho.id : sites[0].id, kirim: addDays(TODAY, 1) });
+      pj || (induk ? { jenis: induk.jenis, gudangId: induk.gudangId, kirim: addDays(TODAY, 1) } : { jenis: stokHO ? 'Stok HO' : 'Site', gudangId: stokHO ? ho.id : sites[0].id, kirim: addDays(TODAY, 1) }));
+    if (induk) { f.els.jenis.disabled = true; f.els.gudangId.disabled = true; }
     const dl = h('datalist', { id: 'dl-barang' }, t.barang.map(b => h('option', { value: b.nama })));
     const tb = h('tbody'), rows = [];
     const add = it => {
@@ -77,17 +78,19 @@
       rows.push(o); tb.append(tr);
     };
     if (pj) pj.items.forEach(add); else { add(); add(); add(); }
-    drawer({ title: pj ? 'Edit ' + pj.no : 'Buat pengajuan', sub: 'Barang yang sama boleh lebih dari satu baris, untuk tanggal atau waktu makan yang berbeda', body: [f.el, dl, h('h3', null, 'Barang yang diminta'),
+    drawer({ title: pj ? 'Edit ' + pj.no : induk ? 'Order tambahan untuk ' + induk.no : 'Buat pengajuan', sub: induk ? 'Pengajuan induk sudah di-ACC dan tidak dibuka lagi. Tambahan ini lewat ACC Quality Control dan punya surat jalan sendiri' : 'Barang yang sama boleh lebih dari satu baris, untuk tanggal atau waktu makan yang berbeda', body: [f.el, induk ? h('div', { class: 'form' }, h('label', null, 'Alasan tambahan'), alasan, h('label', null, 'Segera'), h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', color: 'var(--text)' } }, segera, 'Tampilkan paling atas di tugas Quality Control')) : null, dl, h('h3', null, 'Barang yang diminta'),
       h('div', { style: { overflowX: 'auto' } }, h('table', { class: 'plain items' }, h('thead', null, h('tr', null, ['Barang', 'Jumlah', 'Untuk tanggal', 'Waktu makan', 'Keterangan', ''].map(x => h('th', null, x)))), tb)),
       h('button', { class: 'btn ghost', style: { marginTop: '8px' }, onclick: () => add() }, ic('plus'), 'Tambah baris'),
       h('p', { class: 'note' }, 'Nama barang yang belum ada di master langsung ditambahkan dengan tanda "Belum ditinjau" sampai Quality Control mengesahkannya.')],
       actions: [{ label: 'Batal', on: pj ? () => openPJ(pj) : closeDrawer }, { label: pj ? 'Simpan perubahan' : 'Ajukan', pri: true, on() {
         const v = f.get(), isi = rows.filter(r => kunciNama(r.nama.value) && +r.q.value > 0 && r.u.value);
         if (!isi.length) return toast('Isi minimal satu barang lengkap dengan jumlah dan tanggalnya');
+        if (induk && !alasan.value.trim()) return toast('Alasan order tambahan wajib diisi');
         const sebelum = t.barang.length, g = t.gudang.find(x => x.id === v.gudangId);
         const items = isi.map(r => ({ barangId: temukanBarang(t, r.nama.value).id, qty: +r.q.value, untuk: r.u.value, waktu: r.w.value || null, ket: r.k.value.trim(), keputusan: null, supplierId: null, terima: null }));
         const tg = items.map(i => i.untuk).sort(), baru = t.barang.length - sebelum;
         if (pj) { Object.assign(pj, { jenis: v.jenis, gudangId: g.id, projectId: g.projectId, kirim: v.kirim, items, kebutuhan: tg[0], sampai: tg[tg.length - 1] }); K.catat(pj, 'Diubah', items.length + ' baris'); }
+        else if (induk) { const n = t.pengajuan.filter(p => p.induk === induk.id).length + 1; pj = { id: uid('pj'), no: induk.no + '-T' + n, induk: induk.id, alasan: alasan.value.trim(), segera: segera.checked, jenis: induk.jenis, tanggal: TODAY, kirim: v.kirim, kebutuhan: tg[0], sampai: tg[tg.length - 1], projectId: induk.projectId, gudangId: induk.gudangId, pemohon: K.siapa().split(' · ')[0], status: 'Diajukan', items, pembelianIds: [], transferId: null, log: [] }; t.pengajuan.push(pj); K.catat(pj, 'Order tambahan diajukan', pj.alasan); K.catat(induk, 'Order tambahan dibuat', pj.no + ' · ' + pj.alasan); }
         else { pj = { id: uid('pj'), no: nextNo(t.pengajuan, 'PJ', TODAY), jenis: v.jenis, tanggal: TODAY, kirim: v.kirim, kebutuhan: tg[0], sampai: tg[tg.length - 1], projectId: g.projectId, gudangId: g.id, pemohon: K.siapa().split(' · ')[0], status: 'Diajukan', items, pembelianIds: [], transferId: null, log: [] }; t.pengajuan.push(pj); K.catat(pj, 'Diajukan', 'Kebutuhan ' + rentang(pj)); }
         save(); K.start(); openPJ(pj); toast((baru ? baru + ' barang baru masuk master (belum ditinjau). ' : '') + 'Pengajuan menunggu ACC Quality Control');
       } }] });
@@ -96,7 +99,8 @@
     const t = T(), B = idx(t.barang), S = idx(t.supplier), G = idx(t.gudang), ho = t.gudang.find(g => g.tipe === 'HO'), stokHO = pj.jenis === 'Stok HO';
     const saldo = {}; if (ho) stok(t).filter(s => s.gudangId === ho.id).forEach(s => saldo[s.barangId] = s.saldo);
     const terbit = !['Diajukan', 'Ditolak'].includes(pj.status);
-    const body = [kv([['Jenis', pill(pj.jenis)], ['Order', tgl(pj.tanggal)], ['Kirim', tgl(pj.kirim)], ['Untuk kebutuhan', rentang(pj)], ['Gudang', nm(G, pj.gudangId)], ['Pemohon', pj.pemohon], ['Status', pill(pj.status)]]),
+    const indukPJ = pj.induk ? t.pengajuan.find(p => p.id === pj.induk) : null, anak = t.pengajuan.filter(p => p.induk === pj.id);
+    const body = [kv([['Jenis', pill(pj.induk ? 'Tambahan' : pj.jenis)], indukPJ && ['Pengajuan induk', h('a', { href: 'pengajuan.html#' + indukPJ.no, style: { textDecoration: 'underline' } }, indukPJ.no)], pj.alasan && ['Alasan tambahan', pj.alasan + (pj.segera ? ' (segera)' : '')], ['Order', tgl(pj.tanggal)], ['Kirim', tgl(pj.kirim)], ['Untuk kebutuhan', rentang(pj)], ['Gudang', nm(G, pj.gudangId)], ['Pemohon', pj.pemohon], ['Status', pill(pj.status)]]),
       h('div', { class: 'linkrow' }, h('a', { href: 'cetak.html?pj=' + pj.no, target: '_blank' }, ic('print'), 'Cetak pengajuan'), terbit ? h('a', { href: 'cetak.html?sj=' + pj.no, target: '_blank' }, ic('print'), 'Cetak surat jalan ' + sjNo(pj)) : h('span', { class: 'pill' }, 'Surat jalan terbit setelah ACC'))];
     const actions = [], dec = [], terima = [];
     const tabel = (kepala, baris) => h('div', { style: { overflowX: 'auto' } }, h('table', { class: 'plain items' }, h('thead', null, h('tr', null, kepala.map(x => h('th', { class: x[1] || '' }, x[0])))), h('tbody', null, pj.items.map(baris))));
@@ -151,6 +155,8 @@
         } });
       } else if (pj.status === 'Diproses') body.push(h('p', { class: 'note warn' }, 'Penerimaan dicatat oleh ' + (stokHO ? 'Admin Gudang HO' : 'Admin Gudang Site') + ', lengkap dengan foto checklist surat jalan.'));
     }
+    if (anak.length) body.push(h('h3', { style: { marginTop: '16px' } }, 'Order tambahan'), h('div', { class: 'linkrow' }, anak.map(a => h('a', { href: 'pengajuan.html#' + a.no }, ic('inbox'), a.no + ' · ' + a.status + ' · ' + jt(nilaiItems(t, a.items))))));
+    if (terbit && !pj.induk && role('owner', 'gudang_site', 'office_site', 'purchasing') && !K.ro()) actions.unshift({ label: 'Order tambahan', on: () => formPJ(null, pj) });
     body.push(riwayat(pj));
     drawer({ title: pj.no, sub: 'Pengajuan gudang · ' + pj.items.length + ' baris · perkiraan ' + rp(nilaiItems(t, pj.items)), body, actions });
   }
@@ -284,8 +290,8 @@
   } };
   P.pengguna = { title: 'Pengguna', icon: 'users', lead: 'Tiap orang punya peran, dan peran menentukan halaman yang terlihat. Coba ganti "Lihat sebagai" di kanan atas untuk melihat bedanya.', render(el) {
     const t = T(), Pm = idx(t.projects);
-    crud({ el, id: 'user', noun: 'pengguna', pre: 'u', req: 'nama', arr: () => t.users, exportName: 'Pengguna', filters: ['peran'], fields: [{ key: 'nama', label: 'Nama' }, { key: 'email', label: 'Email' }, { key: 'peran', label: 'Peran', type: 'select', opts: Object.entries(ROLES).map(([k, r]) => [k, r.label]) }, { key: 'projectId', label: 'Akses proyek', type: 'select', nullable: true, opts: () => [['', 'Semua proyek']].concat(t.projects.map(p => [p.id, p.nama])) }],
-      columns: [{ key: 'nama', label: 'Nama' }, { key: 'email', label: 'Email' }, { key: 'peran', label: 'Peran', type: 'pill', val: r => (ROLES[r.peran] || {}).label || r.peran }, { key: 'proyek', label: 'Akses proyek', val: r => r.projectId ? nm(Pm, r.projectId) : 'Semua proyek' }, { key: 'hal', label: 'Halaman yang terlihat', val: r => { const p = (ROLES[r.peran] || {}).pages; return p === '*' ? 'Semua' : (p || []).length + ' halaman'; } }] });
+    crud({ el, id: 'user', noun: 'pengguna', pre: 'u', req: 'nama', arr: () => t.users, exportName: 'Pengguna', filters: ['peran'], fields: [{ key: 'nama', label: 'Nama' }, { key: 'email', label: 'Email' }, { key: 'peran', label: 'Peran', type: 'select', opts: () => Object.keys(ROLES).map(k => [k, K.label(k)]) }, { key: 'projectId', label: 'Akses proyek', type: 'select', nullable: true, opts: () => [['', 'Semua proyek']].concat(t.projects.map(p => [p.id, p.nama])) }],
+      columns: [{ key: 'nama', label: 'Nama' }, { key: 'email', label: 'Email' }, { key: 'peran', label: 'Peran', type: 'pill', val: r => K.label(r.peran) }, { key: 'proyek', label: 'Akses proyek', val: r => r.projectId ? nm(Pm, r.projectId) : 'Semua proyek' }, { key: 'hal', label: 'Halaman yang terlihat', val: r => { const p = (ROLES[r.peran] || {}).pages; return p === '*' ? 'Semua' : (p || []).length + ' halaman'; } }] });
   } };
 
   // ---------- ekspor & impor ----------
@@ -357,26 +363,46 @@
   } };
 
   // ---------- penyedia ----------
-  P.penyedia = { title: 'Pelanggan', icon: 'building', lead: 'Tampilan Anda sebagai penyedia layanan. Tiap baris adalah satu perusahaan dengan ruang data terpisah.', render(el) {
-    const m = TODAY.slice(0, 7), rows = () => DB.tenants;
+  const pvt = { tab: 0 };
+  P.penyedia = { title: 'Pelanggan', icon: 'building', lead: 'Tampilan Anda sebagai penyedia layanan. Setiap instansi mendaftar dengan kunci lisensi yang Anda terbitkan, dan punya alamat sendiri di takar/{kode}.', render(el) {
+    const m = TODAY.slice(0, 7), L = DB.lisensi = DB.lisensi || [];
     const tag = t => sum(t.porsi.filter(p => p.tanggal.startsWith(m)), p => pend(t, p).a || 0);
-    el.append(h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Pelanggan aktif'), h('div', { class: 'v' }, DB.tenants.length)), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Proyek / dapur'), h('div', { class: 'v' }, sum(DB.tenants, t => t.projects.length))),
-      h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Pengguna'), h('div', { class: 'v' }, sum(DB.tenants, t => t.users.length))), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Transaksi pembelian tercatat'), h('div', { class: 'v' }, num(sum(DB.tenants, t => t.pembelian.length))))));
-    Grid({ el, id: 'tenant', rows, exportName: 'Pelanggan', onAdd: () => location.href = 'setup.html', addLabel: 'Daftarkan pelanggan', onOpen: t => { DB.ui.tenantId = t.id; DB.ui.projectId = 'all'; DB.ui.role = 'owner'; save(); location.href = 'dashboard.html'; }, columns: [
-      { key: 'nama', label: 'Perusahaan' }, { key: 'jenis', label: 'Jenis', type: 'pill' }, { key: 'template', label: 'Template awal' }, { key: 'proyek', label: 'Proyek', type: 'num', val: t => t.projects.length }, { key: 'user', label: 'Pengguna', type: 'num', val: t => t.users.length },
-      { key: 'pb', label: 'Pembelian', type: 'num', val: t => t.pembelian.length }, { key: 'tag', label: 'Pendapatan realisasi ' + bulan(m), type: 'rp', val: tag }, { key: 'sejak', label: 'Sejak', type: 'date' }, { key: 'status', label: 'Status', type: 'pill', colors: ST }] });
-    el.append(h('p', { class: 'note' }, 'Klik satu baris untuk masuk ke ruang data pelanggan itu. Di versi jadi, penyedia tidak ikut mengisi transaksi pelanggan.'));
+    el.append(h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Instansi aktif'), h('div', { class: 'v' }, DB.tenants.length)), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Kunci belum dipakai'), h('div', { class: 'v' }, L.filter(x => x.status === 'Baru').length)),
+      h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Pengguna'), h('div', { class: 'v' }, sum(DB.tenants, t => t.users.length))), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Nota tercatat'), h('div', { class: 'v' }, num(sum(DB.tenants, t => t.pembelian.length))))));
+    el.append(h('div', { class: 'tabs' }, ['Instansi', 'Kunci lisensi'].map((x, i) => h('div', { class: 'tab' + (pvt.tab === i ? ' on' : ''), onclick: () => { pvt.tab = i; K.render(); } }, x))));
+    if (pvt.tab === 0) {
+      const lis = t => L.find(x => x.tenantId === t.id) || {};
+      Grid({ el, id: 'tenant', rows: () => DB.tenants, exportName: 'Instansi', onOpen: t => { DB.ui.tenantId = t.id; DB.ui.projectId = 'all'; DB.ui.role = 'owner'; save(); location.href = 'dashboard.html'; }, columns: [
+        { key: 'nama', label: 'Instansi' }, { key: 'alamat', label: 'Alamat', mono: true, val: t => 'takar/' + (t.kode || '—') }, { key: 'jenis', label: 'Jenis', type: 'pill' }, { key: 'paket', label: 'Paket', val: t => lis(t).paket || '—' },
+        { key: 'user', label: 'Pengguna', type: 'num', val: t => t.users.length }, { key: 'pb', label: 'Nota', type: 'num', val: t => t.pembelian.length }, { key: 'tag', label: 'Realisasi ' + bulan(m), type: 'rp', val: tag },
+        { key: 'sampai', label: 'Lisensi sampai', type: 'date', val: t => lis(t).sampai }, { key: 'status', label: 'Lisensi', type: 'pill', colors: ST, val: t => lis(t).status === 'Ditangguhkan' ? 'Ditangguhkan' : 'Aktif' }] });
+      el.append(h('p', { class: 'note' }, 'Klik satu baris untuk melihat ruang data instansi itu (hanya di prototipe). Di aplikasi asli penyedia tidak ikut mengisi transaksi pelanggan.'));
+    } else {
+      const buka = l => { const t = DB.tenants.find(x => x.id === l.tenantId);
+        drawer({ title: l.kunci, sub: 'Kunci lisensi · takar/' + l.kode, body: [kv([['Instansi', t ? t.nama : 'Belum dipakai'], ['Paket', l.paket], ['Batas proyek', l.maxProyek], ['Batas pengguna', l.maxUser], ['Diterbitkan', tgl(l.terbit)], ['Berlaku sampai', tgl(l.sampai)], ['Status', pill(l.status)]]),
+          h('p', { class: 'note' }, 'Lisensi yang ditangguhkan atau habis membuat instansi hanya bisa melihat dan mengekspor data. Tidak ada data yang dihapus.')],
+          actions: [l.status !== 'Baru' && { label: l.status === 'Ditangguhkan' ? 'Aktifkan lagi' : 'Tangguhkan', danger: l.status !== 'Ditangguhkan', on() { l.status = l.status === 'Ditangguhkan' ? 'Terpakai' : 'Ditangguhkan'; save(); closeDrawer(); K.render(); toast('Status lisensi diubah'); } },
+            { label: 'Perpanjang 1 tahun', pri: true, on() { l.sampai = (+l.sampai.slice(0, 4) + 1) + l.sampai.slice(4); save(); closeDrawer(); K.render(); toast('Berlaku sampai ' + tgl(l.sampai)); } }].filter(Boolean) }); };
+      const terbit = () => { const f = form([{ key: 'kode', label: 'Kode instansi (alamat)' }, { key: 'paket', label: 'Paket', type: 'select', opts: [['Dasar', 'Dasar'], ['Lengkap', 'Lengkap']] }, { key: 'maxProyek', label: 'Batas proyek', type: 'number', def: 1 }, { key: 'maxUser', label: 'Batas pengguna', type: 'number', def: 10 }, { key: 'sampai', label: 'Berlaku sampai', type: 'date', def: (+TODAY.slice(0, 4) + 1) + TODAY.slice(4) }], {});
+        drawer({ title: 'Terbitkan kunci lisensi', sub: 'Satu kunci untuk satu instansi, sekali pakai', body: [f.el, h('p', { class: 'note' }, 'Kode menjadi alamat instansi: takar/{kode}. Huruf kecil dan angka saja.')], actions: [{ label: 'Batal', on: closeDrawer }, { label: 'Terbitkan', pri: true, on() {
+          const v = f.get(), kode = String(v.kode || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (!kode) return toast('Kode instansi wajib diisi'); if (['admin', 'login', 'daftar', 'api', 'app', 'assets', 'storage', 'cetak'].includes(kode)) return toast('Kode itu dicadangkan'); if (L.some(x => x.kode === kode)) return toast('Kode sudah dipakai');
+          const acak = () => Math.random().toString(36).slice(2, 6).toUpperCase(), l = { kunci: 'TKR-' + acak() + '-' + acak(), kode, paket: v.paket, maxProyek: v.maxProyek || 1, maxUser: v.maxUser || 10, sampai: v.sampai, status: 'Baru', tenantId: null, terbit: TODAY };
+          L.push(l); save(); closeDrawer(); K.render(); buka(l); toast('Kunci ' + l.kunci + ' diterbitkan'); } }] }); };
+      Grid({ el, id: 'lisensi', rows: () => L, exportName: 'Lisensi', onOpen: buka, onAdd: terbit, addLabel: 'Terbitkan kunci', sort: { key: 'terbit', dir: -1 }, columns: [{ key: 'kunci', label: 'Kunci', mono: true }, { key: 'kode', label: 'Alamat', mono: true, fmt: v => 'takar/' + v }, { key: 'inst', label: 'Instansi', val: l => (DB.tenants.find(x => x.id === l.tenantId) || {}).nama || '—' },
+        { key: 'paket', label: 'Paket' }, { key: 'maxProyek', label: 'Proyek', type: 'num' }, { key: 'maxUser', label: 'Pengguna', type: 'num' }, { key: 'terbit', label: 'Diterbitkan', type: 'date' }, { key: 'sampai', label: 'Berlaku sampai', type: 'date' }, { key: 'status', label: 'Status', type: 'pill', colors: ST }] });
+    }
   } };
 
   // ---------- setup pelanggan baru ----------
-  const w = { step: 0, nama: '', jenis: 'PT', admin: '', email: '', tpl: 'site', proyek: '', lokasi: '', klien: '', ho: true, layanan: null };
-  P.setup = { title: 'Daftarkan pelanggan', icon: 'plus', lead: 'Empat langkah. Template mengisi layanan dan daftar barang, sehingga admin pelanggan tidak mulai dari halaman kosong.', render(el) {
+  const w = { step: 0, kunci: '', nama: '', jenis: 'PT', admin: '', email: '', tpl: 'site', proyek: '', lokasi: '', klien: '', ho: true, layanan: null };
+  P.setup = { title: 'Daftarkan pelanggan', icon: 'plus', lead: 'Pendaftaran hanya bisa dilanjutkan dengan kunci lisensi dari penyedia. Template mengisi layanan dan daftar barang, sehingga admin instansi tidak mulai dari halaman kosong.', render(el) {
     const TP = K.SEED.templates, tp = TP[w.tpl], box = h('div', { class: 'wiz' });
     if (!w.layanan) w.layanan = tp.layanan.map(l => ({ waktu: l.waktu || '', jenis: l.jenis || l.nama, tarif: '' }));
     box.append(h('div', { class: 'wsteps' }, [0, 1, 2, 3].map(i => h('span', { class: i <= w.step ? 'on' : '' }))));
     const inp = (k, ph, type) => h('input', { class: 'in', type: type || 'text', placeholder: ph || '', value: w[k], oninput: e => w[k] = e.target.value });
     if (w.step === 0) { const s = h('select', { class: 'in', onchange: e => w.jenis = e.target.value }, ['PT', 'CV', 'Yayasan', 'Dapur MBG', 'Perorangan'].map(x => h('option', { value: x }, x))); s.value = w.jenis;
-      box.append(h('h2', { style: { marginTop: 0 } }, '1. Profil usaha'), h('div', { class: 'form' }, h('label', null, 'Nama usaha'), inp('nama', 'mis. CV Dapur Sejahtera'), h('label', null, 'Jenis'), s, h('label', null, 'Nama admin'), inp('admin', 'Orang yang mengatur akun ini'), h('label', null, 'Email admin'), inp('email', 'nama@usaha.id', 'email'))); }
+      box.append(h('h2', { style: { marginTop: 0 } }, '1. Kunci lisensi dan profil'), h('div', { class: 'form' }, h('label', null, 'Kunci lisensi'), inp('kunci', 'TKR-XXXX-XXXX'), h('label', null, 'Nama usaha'), inp('nama', 'mis. CV Dapur Sejahtera'), h('label', null, 'Jenis'), s, h('label', null, 'Nama admin'), inp('admin', 'Orang yang mengatur akun ini'), h('label', null, 'Email admin'), inp('email', 'nama@usaha.id', 'email'))); }
     if (w.step === 1) box.append(h('h2', { style: { marginTop: 0 } }, '2. Pilih template'), h('div', { class: 'tpls' }, Object.entries(TP).map(([k, v]) => h('div', { class: 'tpl' + (w.tpl === k ? ' on' : ''), onclick: () => { w.tpl = k; w.ho = v.gudangHO; w.layanan = null; K.render(); } }, h('b', null, v.nama), h('small', null, v.ket)))),
       h('p', { class: 'note' }, tp.layanan.length ? 'Template ini berisi ' + tp.layanan.length + ' layanan, ' + tp.kategori.length + ' jenis biaya, dan ' + tp.barang.length + ' barang.' : 'Tanpa isian. Cocok kalau pelanggan sudah punya daftar sendiri di Excel.'));
     if (w.step === 2) { const cb = h('input', { type: 'checkbox', onchange: e => w.ho = e.target.checked }); cb.checked = w.ho;
@@ -391,15 +417,59 @@
           h('td', null, h('button', { class: 'btn ghost', title: 'Hapus layanan', onclick: () => { w.layanan.splice(i, 1); K.render(); } }, ic('x'))))))),
       h('button', { class: 'btn ghost', style: { marginTop: '8px' }, onclick: () => { w.layanan.push({ waktu: '', jenis: '', tarif: '' }); K.render(); const inp = document.querySelector('.wiz tbody tr:last-child input'); if (inp) inp.focus(); } }, ic('plus'), 'Tambah layanan'),
       h('p', { class: 'note' }, 'Isi template hanya usulan. Ganti nama waktu makan dan jenis sesuai sebutan di usaha ini, hapus yang tidak dijual, atau tambah yang baru. Tarif boleh dikosongkan dulu.'));
-    const next = () => { if (w.step === 0 && !w.nama.trim()) return toast('Nama usaha wajib diisi'); if (w.step < 3) { w.step++; K.render(); return; }
+    const lis = () => (DB.lisensi || []).find(l => l.kunci === w.kunci.trim().toUpperCase() && l.status === 'Baru');
+    const next = () => { if (w.step === 0 && !lis()) return toast('Kunci lisensi tidak dikenali atau sudah dipakai'); if (w.step === 0 && !w.nama.trim()) return toast('Nama usaha wajib diisi'); if (w.step < 3) { w.step++; K.render(); return; }
       const t0 = clone(tp), pn = w.proyek.trim() || 'Proyek 1', src = w.layanan.filter(l => l.jenis.trim()), lay = src.map((l, i) => ({ id: 'l' + (i + 1), nama: [l.waktu.trim(), l.jenis.trim()].filter(Boolean).join(' - '), grup: l.jenis.trim(), waktu: l.waktu.trim() || 'Harian', jenis: l.jenis.trim() }));
-      const t = { id: uid('t'), nama: w.nama.trim(), jenis: w.jenis, status: 'Aktif', sejak: TODAY, template: t0.nama, projects: [{ id: 'p1', nama: pn, lokasi: w.lokasi, klien: w.klien }],
+      const l = lis(); if (!l) return toast('Kunci lisensi tidak dikenali atau sudah dipakai');
+      const t = { id: uid('t'), kode: l.kode, nama: w.nama.trim(), jenis: w.jenis, status: 'Aktif', sejak: TODAY, template: t0.nama, projects: [{ id: 'p1', nama: pn, lokasi: w.lokasi, klien: w.klien }],
         gudang: (w.ho ? [{ id: 'g1', nama: 'Gudang HO', tipe: 'HO', projectId: null }] : []).concat([{ id: 'g2', nama: 'Gudang ' + pn, tipe: 'Site', projectId: 'p1' }]), layanan: lay,
         tarif: lay.map((l, i) => ({ id: 'tr' + (i + 1), projectId: 'p1', layananId: l.id, tarif: +src[i].tarif || 0, minPorsi: 0, berlaku: TODAY })), kategori: t0.kategori, supplier: [], barang: t0.barang,
-        users: [{ id: 'u1', nama: w.admin.trim() || 'Admin', email: w.email, peran: 'owner', projectId: null }], menu: [], snack: [], wellness: [], porsi: [], anggaran: [], pengajuan: [], pembelian: [], transfer: [], pembayaran: [] };
-      K.addTenant(t); Object.assign(w, { step: 0, nama: '', admin: '', email: '', proyek: '', lokasi: '', klien: '', layanan: null }); location.href = 'dashboard.html'; };
-    box.append(h('div', { style: { display: 'flex', gap: '8px', marginTop: '18px' } }, w.step ? h('button', { class: 'btn', onclick: () => { w.step--; K.render(); } }, 'Kembali') : null, h('button', { class: 'btn pri', onclick: next }, w.step < 3 ? 'Lanjut' : 'Buat ruang data pelanggan')));
+        users: [{ id: 'u1', nama: w.admin.trim() || 'Admin', email: w.email, peran: 'owner', projectId: null }], menu: [], snack: [], wellness: [], porsi: [], anggaran: [], pengajuan: [], pembelian: [], transfer: [], pembayaran: [], biaya: [], akses: {}, peranLabel: {}, menuLabel: {}, log: [] };
+      l.status = 'Terpakai'; l.tenantId = t.id;
+      K.addTenant(t); Object.assign(w, { step: 0, kunci: '', nama: '', admin: '', email: '', proyek: '', lokasi: '', klien: '', layanan: null }); location.href = 'dashboard.html'; };
+    box.append(h('div', { style: { display: 'flex', gap: '8px', marginTop: '18px' } }, w.step ? h('button', { class: 'btn', onclick: () => { w.step--; K.render(); } }, 'Kembali') : null, h('button', { class: 'btn pri', onclick: next }, w.step < 3 ? 'Lanjut' : 'Buat ruang data instansi')));
     el.append(box);
+  } };
+
+  // ---------- biaya lain (di luar bahan) ----------
+  P.biaya = { title: 'Biaya lain', icon: 'doc', lead: 'Biaya di luar bahan katering: operasional, lain-lain, dan luar budget. Diajukan Support Leader, dibayar Accounting HO, dicatat sebagai jurnal umum sederhana. Tidak masuk hitungan biaya bahan.',
+    open(k) { const x = (T().biaya || []).find(p => p.no === k); if (x) bukaBL(x); },
+    render(el) {
+      const t = T(); t.biaya = t.biaya || [];
+      const kt = K.kartuTugas('biaya'); if (kt) el.append(kt);
+      const bln = t.biaya.filter(b => b.tanggal.startsWith(DB.ui.month)), per = j => sum(bln.filter(b => b.jenis === j), b => b.jumlah);
+      el.append(h('div', { class: 'kpis' }, ['Operasional', 'Lain-lain', 'Luar budget'].map(j => h('div', { class: 'kpi' }, h('div', { class: 'l' }, j + ' · ' + bulan(DB.ui.month)), h('div', { class: 'v' }, rp(per(j))))), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Total'), h('div', { class: 'v' }, rp(sum(bln, b => b.jumlah))))));
+      Grid({ el, id: 'biaya', rows: () => t.biaya.filter(b => b.tanggal.startsWith(DB.ui.month) || b.status !== 'Dibayar'), sort: { key: 'tanggal', dir: -1 }, filters: ['jenis'], groupable: ['jenis'], exportName: 'Biaya-lain-' + DB.ui.month, onOpen: bukaBL, onAdd: role('owner', 'support') ? baruBL : null, addLabel: 'Ajukan biaya',
+        tabs: [{ label: 'Menunggu dibayar', warna: 'yellow', utama: true, untuk: ['accounting'], f: b => b.status === 'Diajukan' }, { label: 'Dibayar', warna: 'green', f: b => b.status === 'Dibayar' }, { label: 'Semua', f: () => true }],
+        columns: [{ key: 'no', label: 'No.', mono: true }, { key: 'tanggal', label: 'Tanggal', type: 'date' }, { key: 'jenis', label: 'Jenis', type: 'pill', colors: ST }, { key: 'ket', label: 'Keterangan' }, { key: 'pemohon', label: 'Diajukan oleh' }, { key: 'jumlah', label: 'Jumlah', type: 'rp', sum: true }, { key: 'status', label: 'Status', type: 'pill', colors: ST }] });
+    } };
+  function baruBL() {
+    const t = T(), f = form([{ key: 'tanggal', label: 'Tanggal', type: 'date', def: TODAY }, { key: 'jenis', label: 'Jenis', type: 'select', opts: [['Operasional', 'Operasional'], ['Lain-lain', 'Lain-lain'], ['Luar budget', 'Luar budget']] }, { key: 'ket', label: 'Keterangan' }, { key: 'jumlah', label: 'Jumlah (Rp)', type: 'number' }], {}), foto = fotoIn('Foto bukti');
+    drawer({ title: 'Ajukan biaya', sub: 'Di luar bahan katering', body: [f.el, foto.el], actions: [{ label: 'Batal', on: closeDrawer }, { label: 'Ajukan', pri: true, on() {
+      const v = f.get(); if (!v.ket || !v.jumlah) return toast('Keterangan dan jumlah wajib diisi'); if (!foto.ada()) return toast('Foto bukti wajib diunggah');
+      const b = { id: uid('bl'), no: nextNo(t.biaya, 'BL', v.tanggal), tanggal: v.tanggal, jenis: v.jenis, ket: v.ket, jumlah: v.jumlah, status: 'Diajukan', pemohon: K.siapa().split(' · ')[0], log: [] }; K.catat(b, 'Diajukan', 'Foto: ' + foto.nama()); t.biaya.push(b); save(); K.start(); bukaBL(b); toast('Biaya diajukan ke Accounting HO');
+    } }] });
+  }
+  function bukaBL(b) {
+    const body = [kv([['Tanggal', tgl(b.tanggal)], ['Jenis', pill(b.jenis)], ['Keterangan', b.ket], ['Jumlah', rp(b.jumlah)], ['Diajukan oleh', b.pemohon], ['Status', pill(b.status)]]), h('div', { class: 'fotos' }, h('div', { class: 'foto' }, ic('doc'), h('span', null, 'Foto bukti'), h('small', null, 'Tersimpan di Google Drive (contoh)')))], actions = [];
+    if (b.status === 'Diajukan') { if (role('owner', 'accounting')) { const foto = fotoIn('Bukti bayar'); body.push(foto.el); actions.push({ label: 'Catat pembayaran', pri: true, on() { if (!foto.ada()) return toast('Bukti bayar wajib diunggah'); b.status = 'Dibayar'; K.catat(b, 'Dibayar', 'Bukti: ' + foto.nama()); save(); K.start(); bukaBL(b); } }); } else body.push(h('p', { class: 'note warn' }, 'Pembayaran dicatat oleh Accounting HO.')); }
+    body.push(riwayat(b)); drawer({ title: b.no, sub: 'Biaya lain · ' + rp(b.jumlah), body, actions });
+  }
+
+  // ---------- hak akses dan nama menu ----------
+  P.akses = { title: 'Hak akses & menu', icon: 'target', lead: 'Owner mengatur sendiri nama peran, halaman yang boleh dibuka tiap peran, dan nama menu. Setiap perubahan tercatat.', render(el) {
+    const t = T(); t.akses = t.akses || {}; t.peranLabel = t.peranLabel || {}; t.menuLabel = t.menuLabel || {}; t.log = t.log || [];
+    if (!role('owner')) { el.append(h('div', { class: 'empty' }, h('b', null, 'Hanya Owner'), 'Pengaturan hak akses hanya bisa dibuka oleh Owner.')); return; }
+    const hal = [['dashboard', 'Ringkasan'], ['menu', 'Menu bulanan'], ['porsi', 'Realisasi porsi'], ['tagihan', 'Invoice'], ['anggaran', 'Anggaran'], ['pengajuan', 'Pengajuan gudang'], ['pembelian', 'Nota pembelian'], ['gudang', 'Gudang & stok'], ['pembayaran', 'Pembayaran'], ['biaya', 'Biaya lain'], ['laporan', 'Laporan'], ['barang', 'Barang'], ['supplier', 'Supplier'], ['tarif', 'Layanan & tarif'], ['proyek', 'Proyek & gudang'], ['pengguna', 'Pengguna'], ['data', 'Ekspor & impor']];
+    const boleh = (r, p) => { const a = t.akses[r]; if (a && p in a) return a[p]; const d = ROLES[r].pages; return d === '*' || d.includes(p); };
+    const nmH = p => t.menuLabel[p[0]] || p[1];
+    el.append(h('h2', { style: { marginTop: 0 } }, 'Peran dan halaman'), h('div', { class: 'mtx' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Peran'), hal.map(p => h('th', null, nmH(p))))),
+      h('tbody', null, Object.keys(ROLES).map(r => h('tr', null, h('td', null, h('input', { class: 'in', type: 'text', value: K.label(r), disabled: r === 'owner', onchange(e) { const v = e.target.value.trim(); if (!v) return; const lama = K.label(r); t.peranLabel[r] = v; K.catat(t, 'Nama peran diubah', lama + ' menjadi ' + v); save(); K.start(); } })),
+        hal.map(p => h('td', null, h('input', { type: 'checkbox', checked: boleh(r, p[0]), disabled: r === 'owner', onchange(e) { (t.akses[r] = t.akses[r] || {})[p[0]] = e.target.checked; K.catat(t, e.target.checked ? 'Akses diberikan' : 'Akses dicabut', K.label(r) + ' · ' + nmH(p)); save(); K.start(); } })))))))),
+      h('p', { class: 'note' }, 'Di prototipe, hak diatur per halaman. Di aplikasi asli tiap modul punya hak terpisah: lihat, buat, ubah, ACC, batal, cetak, ekspor, buka kunci. Peran Owner tidak bisa dikurangi haknya.'));
+    el.append(h('h2', null, 'Nama menu'), h('div', { class: 'form', style: { maxWidth: '560px' } }, hal.flatMap(p => [h('label', null, p[1]), h('input', { class: 'in', placeholder: p[1], value: t.menuLabel[p[0]] || '', onchange(e) { const v = e.target.value.trim(); if (v) t.menuLabel[p[0]] = v; else delete t.menuLabel[p[0]]; K.catat(t, 'Nama menu diubah', p[1] + ' menjadi ' + (v || p[1])); save(); K.start(); } })])),
+      h('p', { class: 'note' }, 'Kosongkan untuk kembali ke nama bawaan. Nama baru langsung tampil di menu samping dan judul halaman.'));
+    el.append(h('div', null, riwayat(t) || h('p', { class: 'note' }, 'Belum ada perubahan hak akses atau nama menu.')));
   } };
 
   // ---------- cetak pengajuan dan surat jalan ----------

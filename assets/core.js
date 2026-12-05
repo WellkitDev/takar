@@ -64,18 +64,18 @@
     qc: { label: 'Quality Control', pages: ['dashboard', 'pengajuan', 'pembelian', 'anggaran', 'gudang', 'barang', 'laporan', 'panduan'] },
     purchasing: { label: 'Admin Purchasing', pages: ['dashboard', 'pengajuan', 'pembelian', 'gudang', 'barang', 'supplier', 'panduan'] },
     staff: { label: 'Staff', pages: ['dashboard', 'pembelian', 'menu', 'panduan'] },
-    accounting: { label: 'Accounting HO', pages: ['dashboard', 'pembelian', 'pembayaran', 'laporan', 'tagihan', 'supplier', 'panduan'] },
+    accounting: { label: 'Accounting HO', pages: ['dashboard', 'pembelian', 'pembayaran', 'biaya', 'laporan', 'tagihan', 'supplier', 'panduan'] },
     gudang_site: { label: 'Admin Gudang Site', pages: ['dashboard', 'pengajuan', 'gudang', 'barang', 'panduan'] },
     gudang_ho: { label: 'Admin Gudang HO', pages: ['dashboard', 'pengajuan', 'gudang', 'barang', 'panduan'] },
     peakmeal: { label: 'Peakmeal Leader', pages: ['dashboard', 'porsi', 'menu', 'panduan'] },
     office_site: { label: 'Admin Office Site', pages: ['dashboard', 'porsi', 'pengajuan', 'panduan'] },
-    support: { label: 'Support Leader', pages: ['dashboard', 'panduan'] },
+    support: { label: 'Support Leader', pages: ['dashboard', 'biaya', 'panduan'] },
     pjo: { label: 'PJO', ro: true, pages: ['dashboard', 'porsi', 'tagihan', 'gudang', 'anggaran', 'panduan'] },
     deputi: { label: 'Deputi', ro: true, pages: ['dashboard', 'porsi', 'tagihan', 'gudang', 'anggaran', 'panduan'] }
   };
   const role = (...r) => r.includes(DB.ui.role);
-  const ro = () => !!(ROLES[DB.ui.role] || {}).ro;
-  const siapa = () => { const u = T().users.find(x => x.peran === DB.ui.role); return (u ? u.nama + ' · ' : '') + (ROLES[DB.ui.role] || ROLES.owner).label; };
+  const ro = () => !!(ROLES[DB.ui.role] || {}).ro || ditangguhkan();
+  const siapa = () => { const u = T().users.find(x => x.peran === DB.ui.role); return (u ? u.nama + ' · ' : '') + label(DB.ui.role); };
   const kini = () => SEED.today + ' ' + new Date().toTimeString().slice(0, 5);
   const catat = (dok, aksi, ket) => { (dok.log = dok.log || []).push({ t: kini(), oleh: siapa(), aksi, ket: ket || '' }); };
   // tugas per peran: kuning = menunggu Anda, biru = dikerjakan orang lain, merah = bermasalah
@@ -83,7 +83,8 @@
     const w = (...r) => role('owner', ...r) ? 'yellow' : 'blue', out = [];
     const pj = s => t.pengajuan.filter(p => p.status === s).length;
     const add = (page, warna, n, teks, tab) => { if (n && can(page)) out.push({ page, warna, n, teks, tab }); };
-    add('pengajuan', w('qc'), pj('Diajukan'), 'pengajuan menunggu ACC Quality Control', 'Menunggu ACC');
+    const tbh = t.pengajuan.filter(p => p.status === 'Diajukan' && p.induk).length;
+    add('pengajuan', w('qc'), pj('Diajukan'), 'pengajuan menunggu ACC Quality Control' + (tbh ? ' (' + tbh + ' order tambahan)' : ''), 'Menunggu ACC');
     add('pengajuan', w('purchasing'), pj('Disetujui'), 'pengajuan sudah di-ACC, menunggu nota Purchasing', 'Menunggu nota');
     add('pengajuan', w('gudang_site'), pj('Diproses'), 'pengiriman menunggu diterima di site', 'Menunggu barang');
     add('pengajuan', 'red', pj('Ditolak'), 'pengajuan ditolak', 'Ditolak');
@@ -93,6 +94,7 @@
     const kemarin = addDays(SEED.today, -1);
     add('porsi', w('peakmeal'), new Set(t.porsi.filter(p => p.tanggal <= kemarin && p.tanggal.slice(0, 7) === SEED.today.slice(0, 7) && p.realisasi == null).map(p => p.tanggal + (idx(t.layanan)[p.layananId] || {}).waktu)).size, 'waktu makan belum diisi realisasinya', null);
     add('barang', w('qc'), t.barang.filter(b => b.tinjau === 'Belum').length, 'barang baru belum ditinjau', null);
+    add('biaya', w('accounting'), (t.biaya || []).filter(b => b.status === 'Diajukan').length, 'biaya lain menunggu dibayar', 'Menunggu dibayar');
     return out;
   }
   function kartuTugas(page) {
@@ -100,7 +102,10 @@
     return h('div', { class: 'tugas' }, list.map(x => h('div', { class: 'tg ' + x.warna, onclick: x.tab ? () => { (GS[pageId + ':' + x.page] = GS[pageId + ':' + x.page] || {}).tabPilih = x.tab; render(); } : null },
       h('b', null, x.n), h('span', null, x.teks), h('small', null, x.warna === 'yellow' ? 'Menunggu Anda' : x.warna === 'red' ? 'Perlu dilihat' : 'Dikerjakan peran lain'))));
   }
-  const can = p => { const r = ROLES[DB.ui.role] || ROLES.owner; return r.pages === '*' || r.pages.includes(p); };
+  const can = p => { if (DB.ui.role === 'owner') return true; const a = (T().akses || {})[DB.ui.role]; if (a && p in a) return a[p]; const r = ROLES[DB.ui.role] || ROLES.owner; return r.pages === '*' || r.pages.includes(p); };
+  const label = k => (T().peranLabel || {})[k] || (ROLES[k] || {}).label || k;
+  const lisensi = t => (DB.lisensi || []).find(l => l.tenantId === t.id) || null;
+  const ditangguhkan = () => { const l = lisensi(T()); return !!l && (l.status === 'Ditangguhkan' || l.sampai < SEED.today); };
   const inProj = pid => DB.ui.projectId === 'all' || pid === DB.ui.projectId;
   function tarifOf(t, pid, lid) {
     const c = t.tarif.filter(x => x.projectId === pid && x.layananId === lid).sort((a, b) => a.berlaku < b.berlaku ? 1 : -1)[0];
@@ -144,9 +149,9 @@
   const NAV = [
     { items: [['dashboard', 'Ringkasan', 'home']] },
     { sec: 'Pendapatan', items: [['menu', 'Menu bulanan', 'cal'], ['porsi', 'Realisasi porsi', 'list'], ['tagihan', 'Invoice', 'doc']] },
-    { sec: 'Biaya', items: [['anggaran', 'Anggaran', 'target'], ['pengajuan', 'Pengajuan gudang', 'inbox'], ['pembelian', 'Nota pembelian', 'cart'], ['gudang', 'Gudang & stok', 'box'], ['pembayaran', 'Pembayaran', 'wallet']] },
+    { sec: 'Biaya', items: [['anggaran', 'Anggaran', 'target'], ['pengajuan', 'Pengajuan gudang', 'inbox'], ['pembelian', 'Nota pembelian', 'cart'], ['gudang', 'Gudang & stok', 'box'], ['pembayaran', 'Pembayaran', 'wallet'], ['biaya', 'Biaya lain', 'doc']] },
     { sec: 'Laporan', items: [['laporan', 'Laporan', 'chart']] },
-    { sec: 'Data master', items: [['barang', 'Barang', 'tag'], ['supplier', 'Supplier', 'truck'], ['tarif', 'Layanan & tarif', 'doc'], ['proyek', 'Proyek & gudang', 'pin'], ['pengguna', 'Pengguna', 'users'], ['data', 'Ekspor & impor', 'swap']] },
+    { sec: 'Data master', items: [['barang', 'Barang', 'tag'], ['supplier', 'Supplier', 'truck'], ['tarif', 'Layanan & tarif', 'doc'], ['proyek', 'Proyek & gudang', 'pin'], ['pengguna', 'Pengguna', 'users'], ['akses', 'Hak akses & menu', 'target'], ['data', 'Ekspor & impor', 'swap']] },
     { sec: 'Bantuan', items: [['panduan', 'Cara kerja & tanya jawab', 'help']] }
   ];
   const NAV_PROV = [{ sec: 'Penyedia layanan', items: [['penyedia', 'Pelanggan', 'building'], ['setup', 'Daftarkan pelanggan', 'plus'], ['panduan', 'Cara kerja & tanya jawab', 'help']] }];
@@ -160,11 +165,9 @@
     const P = PAGES[pageId];
     if (P.bare) { P.render(app); return; }
     const t = T(), prov = PROV.includes(pageId);
-    const pop = h('div', { class: 'pop' },
-      h('small', null, 'Pelanggan (ruang data terpisah)'),
-      DB.tenants.map(x => h('a', { href: '#', onclick: e => { e.preventDefault(); DB.ui.tenantId = x.id; DB.ui.projectId = 'all'; DB.ui.role = 'owner'; save(); location.href = 'dashboard.html'; } }, h('span', { class: 'ws-logo' }, x.nama.replace(/^(PT|CV)\s+/i, '')[0]), x.nama, x.id === t.id && !prov ? ic('check') : null)),
-      h('hr'), h('a', { href: 'penyedia.html' }, ic('building'), 'Panel penyedia'), h('a', { href: 'setup.html' }, ic('plus'), 'Daftarkan pelanggan baru'),
-      h('hr'), h('a', { href: 'index.html' }, ic('arrow'), 'Keluar ke halaman masuk'));
+    const nmMenu = i => (!prov && (t.menuLabel || {})[i[0]]) || i[1];
+    const judul = (!prov && (t.menuLabel || {})[pageId]) || P.title;
+    const pop = h('div', { class: 'pop' }, h('small', null, prov ? 'Panel penyedia' : 'takar/' + (t.kode || '')), h('a', { href: 'index.html' }, ic('arrow'), 'Keluar'));
     const ws = h('div', { class: 'ws', onclick: e => { e.stopPropagation(); pop.classList.toggle('on'); } },
       h('span', { class: 'ws-logo' }, prov ? 'T' : t.nama.replace(/^(PT|CV)\s+/i, '')[0]),
       h('span', { class: 'ws-name' }, prov ? 'Takar' : t.nama, h('div', { class: 'ws-sub' }, prov ? 'Panel penyedia layanan' : t.jenis + ' · ' + t.projects.length + ' proyek')), pop);
@@ -172,27 +175,36 @@
     document.body.classList.remove('nav-open');
     const tg = prov ? [] : tugas(t), lencana = p => sum(tg.filter(x => x.page === p && x.warna !== 'blue'), x => x.n), merah = p => tg.some(x => x.page === p && x.warna === 'red');
     const nav = h('nav', { class: 'nav' }, (prov ? NAV_PROV : NAV).filter(s => prov || s.items.some(i => can(i[0]))).map(s => [s.sec && h('div', { class: 'nav-sec' }, s.sec),
-      s.items.filter(i => prov || can(i[0])).map(i => h('a', { href: i[0] + '.html', class: i[0] === pageId ? 'on' : '' }, ic(i[2]), i[1], lencana(i[0]) ? h('span', { class: 'badge' + (merah(i[0]) ? ' red' : '') }, lencana(i[0])) : null))]));
+      s.items.filter(i => prov || can(i[0])).map(i => h('a', { href: i[0] + '.html', class: i[0] === pageId ? 'on' : '' }, ic(i[2]), nmMenu(i), lencana(i[0]) ? h('span', { class: 'badge' + (merah(i[0]) ? ' red' : '') }, lencana(i[0])) : null))]));
     const side = h('aside', { class: 'side' }, ws, nav, h('div', { class: 'side-foot' }, h('b', null, 'Takar · prototipe'), h('div', null, 'Data contoh, posisi ' + tgl(SEED.today))));
     const sec = (NAV.find(s => s.items.some(i => i[0] === pageId)) || {}).sec;
     const selP = h('select', { class: 'sel', onchange: e => { DB.ui.projectId = e.target.value; save(); render(); } }, h('option', { value: 'all' }, 'Semua proyek'), t.projects.map(p => h('option', { value: p.id }, p.nama)));
     selP.value = t.projects.some(p => p.id === DB.ui.projectId) ? DB.ui.projectId : 'all'; DB.ui.projectId = selP.value;
     const ms = months(t); if (!ms.includes(DB.ui.month)) DB.ui.month = ms[ms.length - 1];
     const selM = h('select', { class: 'sel', value: DB.ui.month, onchange: e => { DB.ui.month = e.target.value; save(); render(); } }, ms.map(m => h('option', { value: m }, bulan(m))));
-    const selR = h('select', { class: 'sel', value: DB.ui.role, onchange: e => { DB.ui.role = e.target.value; save(); start(); } }, Object.entries(ROLES).map(([k, r]) => h('option', { value: k }, r.label)));
-    const top = h('div', { class: 'top' }, h('button', { class: 'btn ghost hamb', title: 'Menu', onclick: e => { e.stopPropagation(); document.body.classList.toggle('nav-open'); } }, ic('list')), h('div', { class: 'crumb' }, prov ? 'Takar' : t.nama, sec ? ' / ' + sec : '', ' / ', h('b', null, P.title)), h('div', { class: 'sp' }),
-      prov ? null : [h('label', null, 'Proyek', selP), h('label', null, 'Periode', selM), h('label', null, 'Lihat sebagai', selR)]);
+    const selR = h('select', { class: 'sel', value: DB.ui.role, onchange: e => { DB.ui.role = e.target.value; save(); start(); } }, Object.keys(ROLES).map(k => h('option', { value: k }, label(k))));
+    const top = h('div', { class: 'top' }, h('button', { class: 'btn ghost hamb', title: 'Menu', onclick: e => { e.stopPropagation(); document.body.classList.toggle('nav-open'); } }, ic('list')), h('div', { class: 'crumb' }, prov ? 'Takar' : t.nama, sec ? ' / ' + sec : '', ' / ', h('b', null, judul)), h('div', { class: 'sp' }),
+      prov ? null : [h('label', null, 'Proyek', selP), h('label', null, 'Periode', selM), h('label', null, 'Lihat sebagai', selR), lonceng(tg)]);
     pageEl = h('div', { class: 'page' });
     app.append(h('div', { class: 'shell' }, side, h('div', { class: 'main' }, top, h('div', { class: 'content' }, pageEl))));
-    document.title = P.title + ' · Takar';
+    document.title = judul + ' · Takar';
     render();
     if (location.hash && P.open) P.open(decodeURIComponent(location.hash.slice(1)));
   }
+  function lonceng(tg) {
+    const perlu = tg.filter(x => x.warna !== 'blue'), n = sum(perlu, x => x.n);
+    const pop = h('div', { class: 'pop bell' }, h('small', null, 'Notifikasi'), tg.length ? tg.map(x => h('a', { href: x.page + '.html' }, h('span', { class: 'dot ' + (x.warna === 'red' ? 'red' : x.warna === 'yellow' ? 'yellow' : 'blue') }), h('span', null, x.n + ' ' + x.teks))) : h('small', null, 'Tidak ada yang menunggu.'));
+    const b = h('div', { class: 'bellwrap' }, h('button', { class: 'btn ghost', title: 'Notifikasi', onclick: e => { e.stopPropagation(); pop.classList.toggle('on'); } }, ic('inbox'), n ? h('span', { class: 'badge' }, n) : null), pop);
+    document.addEventListener('click', () => pop.classList.remove('on'));
+    return b;
+  }
   function render() {
     const P = PAGES[pageId]; pageEl.innerHTML = '';
-    pageEl.append(h('h1', null, ic(P.icon), P.title), h('p', { class: 'lead' }, P.lead || ''));
+    const prov = PROV.includes(pageId), t = T();
+    pageEl.append(h('h1', null, ic(P.icon), (!prov && (t.menuLabel || {})[pageId]) || P.title), h('p', { class: 'lead' }, P.lead || ''));
+    if (!prov && ditangguhkan()) pageEl.append(h('div', { class: 'note warn', style: { marginBottom: '16px' } }, h('b', null, 'Lisensi tidak aktif. '), 'Data hanya bisa dilihat dan diekspor sampai lisensi diperpanjang oleh penyedia.'));
     if (!PROV.includes(pageId) && !can(pageId)) {
-      pageEl.append(h('div', { class: 'empty' }, h('b', null, 'Peran "' + ROLES[DB.ui.role].label + '" tidak punya akses ke halaman ini'), 'Ganti lewat pilihan "Lihat sebagai" di kanan atas untuk melihat isinya.')); return;
+      pageEl.append(h('div', { class: 'empty' }, h('b', null, 'Peran "' + label(DB.ui.role) + '" tidak punya akses ke halaman ini'), 'Ganti lewat pilihan "Lihat sebagai" di kanan atas untuk melihat isinya.')); return;
     }
     P.render(pageEl);
   }
@@ -340,7 +352,7 @@
     XLSX.writeFile(wb, name + '.xlsx'); toast('Berkas ' + name + '.xlsx diunduh');
   }
 
-  window.Takar = { SEED, KEY, get DB() { return DB; }, save, clone, h, ic, T, ROLES, can, role, ro, siapa, kini, catat, tugas, kartuTugas, inProj, tarifOf, pend, bebanLines, stok, nextNo, months, PAGES, start, render, drawer, closeDrawer, form, toast, Grid, bars, hbars, xlsx,
+  window.Takar = { SEED, KEY, get DB() { return DB; }, save, clone, h, ic, T, ROLES, can, label, lisensi, role, ro, siapa, kini, catat, tugas, kartuTugas, inProj, tarifOf, pend, bebanLines, stok, nextNo, months, PAGES, start, render, drawer, closeDrawer, form, toast, Grid, bars, hbars, xlsx,
     D, iso, addDays, tgl, hari, bulan, num, rp, jt, idx, sum, uid, HARI, BLNP,
     reset() { try { localStorage.removeItem(KEY); } catch (e) { } location.href = 'dashboard.html'; },
     addTenant(t) { DB.tenants.push(t); DB.ui.tenantId = t.id; DB.ui.projectId = 'all'; DB.ui.role = 'owner'; save(); } };

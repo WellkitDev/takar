@@ -7,24 +7,23 @@
   const C1 = '#0f7b6c', C2 = '#d9730d', C3 = '#9b9a97';
   const daysOf = m => { const o = []; const d = D(m + '-01'); while (iso(d).startsWith(m)) { o.push(iso(d)); d.setDate(d.getDate() + 1); } return o; };
 
-  // ---------- halaman masuk ----------
+  // ---------- halaman login ----------
+  // Di versi Laravel: /takar/{kode}/login dengan email dan kata sandi. Di prototipe, kode instansi dan peran contoh.
   P.masuk = { bare: true, title: 'Masuk', render(app) {
-    document.title = 'Takar — pendapatan dan biaya katering';
-    const go = (tid, href) => { DB.ui.tenantId = tid; DB.ui.role = 'owner'; DB.ui.projectId = 'all'; save(); location.href = href; };
-    app.append(h('div', { class: 'center' }, h('div', { class: 'login' },
-      h('div', null,
-        h('div', { class: 'brand' }, h('span', { class: 'ws-logo' }, 'T'), 'Takar'),
-        h('h1', null, 'Pendapatan dan biaya katering, tercatat per porsi.'),
-        h('p', null, 'Setiap nota punya dasar pengajuan, foto, dan riwayat. Dari pengajuan gudang sampai pembayaran supplier, semuanya bisa dilacak. Setiap perusahaan katering punya ruang data sendiri.'),
-        h('p', { style: { fontSize: '12.5px' } }, 'Ini prototipe untuk ditinjau. Tarif, porsi, supplier, nama pengguna, dan transaksi adalah data contoh. Menu Desember 2026 dan kategori barang diambil dari dokumen asli.')),
-      h('div', null,
-        h('h3', null, 'Masuk sebagai pelanggan'),
-        h('div', { class: 'pick' }, DB.tenants.map(t => h('button', { onclick: () => go(t.id, 'dashboard.html') }, h('span', { class: 'ws-logo' }, t.nama.replace(/^(PT|CV)\s+/i, '')[0]), h('span', null, h('b', null, t.nama), h('small', null, t.jenis + ' · ' + t.projects.map(p => p.nama).join(', ')))))),
-        h('h3', { style: { marginTop: '22px' } }, 'Masuk sebagai penyedia layanan'),
-        h('div', { class: 'pick' },
-          h('button', { onclick: () => location.href = 'penyedia.html' }, ic('building'), h('span', null, h('b', null, 'Panel penyedia'), h('small', null, 'Daftar pelanggan dan pemakaian'))),
-          h('button', { onclick: () => location.href = 'setup.html' }, ic('plus'), h('span', null, h('b', null, 'Daftarkan pelanggan baru'), h('small', null, 'Setup awal dengan template, sekitar dua menit'))),
-          h('button', { onclick: () => location.href = 'panduan.html' }, ic('help'), h('span', null, h('b', null, 'Cara kerja & tanya jawab'), h('small', null, 'Alur, peran, dan jawaban untuk pertanyaan umum'))))))));
+    document.title = 'Takar — masuk';
+    const q = new URLSearchParams(location.search), kode = h('input', { class: 'in', placeholder: 'kode instansi', value: q.get('i') || 'apb', autocomplete: 'off' });
+    const peran = h('select', { class: 'in' }, Object.entries(K.ROLES).map(([k, r]) => h('option', { value: k }, r.label)));
+    const pesan = h('p', { class: 'neg', style: { display: 'none', margin: '10px 0 0' } }, 'Kode instansi atau akun tidak dikenali.');
+    const masuk = () => { const t = DB.tenants.find(x => (x.kode || '').toLowerCase() === kode.value.trim().toLowerCase()); if (!t) { pesan.style.display = 'block'; return; } DB.ui.tenantId = t.id; DB.ui.role = peran.value; DB.ui.projectId = 'all'; save(); location.href = 'dashboard.html'; };
+    kode.onkeydown = e => { if (e.key === 'Enter') masuk(); };
+    app.append(h('div', { class: 'center' }, h('div', { class: 'masuk' },
+      h('div', { class: 'brand' }, h('span', { class: 'ws-logo' }, 'T'), 'Takar'),
+      h('h1', null, 'Masuk'), h('p', null, 'Setiap nota punya dasar pengajuan, foto, dan riwayat.'),
+      h('label', null, 'Alamat instansi'), h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, h('span', { style: { color: 'var(--faint)' } }, 'takar/'), kode),
+      h('label', null, 'Masuk sebagai (akun contoh)'), peran, pesan,
+      h('button', { class: 'btn pri', onclick: masuk }, 'Masuk'),
+      h('div', { class: 'kaki' }, h('a', { href: 'setup.html' }, 'Daftar dengan kunci lisensi'), h('a', { href: 'panduan.html' }, 'Cara kerja')),
+      h('p', { style: { fontSize: '12px', marginTop: '16px' } }, 'Prototipe untuk ditinjau. Di aplikasi asli halaman ini meminta email dan kata sandi, dan tidak pernah menampilkan nama instansi lain. Tarif, porsi, supplier, pengguna, dan transaksi adalah data contoh.'))));
   } };
 
   // ---------- ringkasan ----------
@@ -47,7 +46,7 @@
     const data = daysOf(m).map(d => ({ x: +d.slice(8), t: tgl(d), v: [(day[d] || {}).a || 0, (day[d] || {}).b || 0] }));
     const chart = h('div', { class: 'card' }, h('h3', null, 'Pendapatan dan biaya per hari, ' + bulan(m)), bars({ data, series: [{ label: 'Pendapatan realisasi', color: C1 }, { label: 'Biaya bahan', color: C2 }] }));
     const tg = K.tugas(t).sort((a, b) => 'yrb'.indexOf(a.warna[0]) - 'yrb'.indexOf(b.warna[0]));
-    const side = h('div', { class: 'card todo' }, h('h3', null, 'Tugas untuk ' + (K.ROLES[DB.ui.role] || {}).label), tg.length ? tg.map(x => h('a', { href: x.page + '.html' }, h('span', { class: 'n ' + x.warna }, x.n), h('span', null, x.teks, h('small', null, x.warna === 'yellow' ? 'Menunggu Anda' : x.warna === 'red' ? 'Perlu dilihat' : 'Dikerjakan peran lain')))) : h('p', { class: 'note' }, 'Tidak ada tugas yang menunggu peran ini.'));
+    const side = h('div', { class: 'card todo' }, h('h3', null, 'Tugas untuk ' + K.label(DB.ui.role)), tg.length ? tg.map(x => h('a', { href: x.page + '.html' }, h('span', { class: 'n ' + x.warna }, x.n), h('span', null, x.teks, h('small', null, x.warna === 'yellow' ? 'Menunggu Anda' : x.warna === 'red' ? 'Perlu dilihat' : 'Dikerjakan peran lain')))) : h('p', { class: 'note' }, 'Tidak ada tugas yang menunggu peran ini.'));
     el.append(h('div', { class: 'cols', style: { marginTop: '12px' } }, chart, side));
     const lapis = h('div', { class: 'card' }, h('h3', null, 'Rencana, POB, dan realisasi'), hbars([{ l: 'Rencana', v: Rc }, { l: 'POB', v: Oc }, { l: 'Realisasi', v: A }]),
       h('p', { class: 'note' }, 'Dibandingkan hanya untuk hari yang realisasinya sudah diisi (' + sd + '), supaya ketiganya setara.'));
@@ -177,20 +176,26 @@
   } };
 
   // ---------- anggaran ----------
-  P.anggaran = { title: 'Anggaran', icon: 'target', lead: 'Anggaran ditetapkan per barang tiap awal bulan, lalu dibandingkan dengan barang yang benar-benar diterima di site.', render(el) {
-    const t = T(), m = DB.ui.month, B = idx(t.barang), Km = idx(t.kategori), used = {};
-    bebanLines(t).filter(b => b.tanggal.startsWith(m) && inProj(b.projectId)).forEach(b => used[b.barangId] = (used[b.barangId] || 0) + b.nilai);
+  P.anggaran = { title: 'Anggaran', icon: 'target', lead: 'Anggaran bulanan per barang dalam dua bentuk: jumlah barang dan nilai uang. Diinput Quality Control, lalu dibandingkan dengan barang yang benar-benar diterima di site.', render(el) {
+    const t = T(), m = DB.ui.month, Km = idx(t.kategori), used = {}, usedQ = {}, bisa = K.role('owner', 'qc'), uang = !K.role('pjo', 'deputi');
+    bebanLines(t).filter(b => b.tanggal.startsWith(m) && inProj(b.projectId)).forEach(b => { used[b.barangId] = (used[b.barangId] || 0) + b.nilai; usedQ[b.barangId] = (usedQ[b.barangId] || 0) + b.qty; });
     const A = {}; t.anggaran.filter(a => a.bulan === m).forEach(a => A[a.barangId] = a);
     const rows = () => t.barang.filter(b => A[b.id] || used[b.id]);
     const totA = sum(Object.values(A), a => a.jumlah), totU = sum(Object.values(used), v => v);
-    el.append(h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Anggaran ' + bulan(m)), h('div', { class: 'v' }, rp(totA))), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Terpakai'), h('div', { class: 'v' }, rp(totU)), h('div', { class: 's' }, totA ? num(totU / totA * 100, 1) + '% dari anggaran' : '')),
-      h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Sisa'), h('div', { class: 'v' + (totA - totU < 0 ? ' neg' : '') }, rp(totA - totU))), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Barang melewati anggaran'), h('div', { class: 'v' }, rows().filter(b => A[b.id] && (used[b.id] || 0) > A[b.id].jumlah).length))));
-    if (!rows().length) { el.append(h('div', { class: 'empty' }, h('b', null, 'Belum ada anggaran untuk ' + bulan(m)), 'Buat baris anggaran dari daftar barang, lalu isi jumlahnya.', h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn pri', onclick() { t.barang.forEach(b => t.anggaran.push({ id: uid('ag'), bulan: m, barangId: b.id, jumlah: 0 })); save(); K.render(); } }, ic('plus'), 'Buat dari daftar barang')))); return; }
-    Grid({ el, id: 'anggaran', rows, group: 'kat', groupable: ['kat'], filters: ['kat'], exportName: 'Anggaran-' + m, onEdit: () => K.render(), columns: [
-      { key: 'nama', label: 'Barang' }, { key: 'kat', label: 'Jenis biaya', type: 'pill', val: b => nm(Km, b.kategoriId) },
-      { key: 'ang', label: 'Anggaran', type: 'input', sum: true, val: b => A[b.id] ? A[b.id].jumlah : null, edit: (b, v) => { if (A[b.id]) A[b.id].jumlah = v || 0; else t.anggaran.push(A[b.id] = { id: uid('ag'), bulan: m, barangId: b.id, jumlah: v || 0 }); } },
-      { key: 'pakai', label: 'Terpakai', type: 'rp', sum: true, val: b => used[b.id] || 0 }, { key: 'sisa', label: 'Sisa', type: 'rp', signed: true, sum: true, val: b => (A[b.id] ? A[b.id].jumlah : 0) - (used[b.id] || 0) },
-      { key: 'pct', label: 'Pemakaian', type: 'prog', val: b => A[b.id] && A[b.id].jumlah ? (used[b.id] || 0) / A[b.id].jumlah * 100 : null }] });
+    const lewat = rows().filter(b => A[b.id] && ((used[b.id] || 0) > A[b.id].jumlah || (usedQ[b.id] || 0) > (A[b.id].qty || Infinity))).length;
+    el.append(h('div', { class: 'kpis' }, uang ? [h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Anggaran ' + bulan(m)), h('div', { class: 'v' }, rp(totA))), h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Terpakai'), h('div', { class: 'v' }, rp(totU)), h('div', { class: 's' }, totA ? num(totU / totA * 100, 1) + '% dari anggaran' : '')),
+      h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Sisa'), h('div', { class: 'v' + (totA - totU < 0 ? ' neg' : '') }, rp(totA - totU)))] : null, h('div', { class: 'kpi' }, h('div', { class: 'l' }, 'Barang melewati anggaran'), h('div', { class: 'v' + (lewat ? ' neg' : '') }, lewat), h('div', { class: 's' }, 'jumlah atau nilai'))));
+    if (!rows().length) { el.append(h('div', { class: 'empty' }, h('b', null, 'Belum ada anggaran untuk ' + bulan(m)), 'Buat baris anggaran dari daftar barang, lalu isi jumlahnya.', bisa ? h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn pri', onclick() { t.barang.forEach(b => t.anggaran.push({ id: uid('ag'), bulan: m, barangId: b.id, jumlah: 0, qty: 0 })); save(); K.render(); } }, ic('plus'), 'Buat dari daftar barang')) : null)); return; }
+    const set = (b, k, v) => { if (!A[b.id]) t.anggaran.push(A[b.id] = { id: uid('ag'), bulan: m, barangId: b.id, jumlah: 0, qty: 0 }); A[b.id][k] = v || 0; };
+    const cols = [{ key: 'nama', label: 'Barang' }, { key: 'kat', label: 'Kategori', type: 'pill', val: b => nm(Km, b.kategoriId) },
+      { key: 'aq', label: 'Anggaran jumlah', type: bisa ? 'input' : 'num', val: b => A[b.id] ? A[b.id].qty : null, edit: (b, v) => set(b, 'qty', v) }, { key: 'uq', label: 'Terpakai', type: 'num', val: b => usedQ[b.id] || 0 },
+      { key: 'sq', label: 'Sisa jumlah', type: 'num', val: b => A[b.id] && A[b.id].qty != null ? Math.round((A[b.id].qty - (usedQ[b.id] || 0)) * 10) / 10 : null }, { key: 'sat', label: 'Satuan', val: b => b.satuan },
+      { key: 'pq', label: 'Pemakaian jumlah', type: 'prog', val: b => A[b.id] && A[b.id].qty ? (usedQ[b.id] || 0) / A[b.id].qty * 100 : null }];
+    if (uang) cols.push({ key: 'ang', label: 'Anggaran Rp', type: bisa ? 'input' : 'rp', sum: true, val: b => A[b.id] ? A[b.id].jumlah : null, edit: (b, v) => set(b, 'jumlah', v) },
+      { key: 'pakai', label: 'Terpakai Rp', type: 'rp', sum: true, val: b => used[b.id] || 0 }, { key: 'sisa', label: 'Sisa Rp', type: 'rp', signed: true, sum: true, val: b => (A[b.id] ? A[b.id].jumlah : 0) - (used[b.id] || 0) },
+      { key: 'pct', label: 'Pemakaian Rp', type: 'prog', val: b => A[b.id] && A[b.id].jumlah ? (used[b.id] || 0) / A[b.id].jumlah * 100 : null });
+    Grid({ el, id: 'anggaran', rows, group: 'kat', groupable: ['kat'], filters: ['kat'], exportName: 'Anggaran-' + m, onEdit: () => K.render(), columns: cols });
+    el.append(h('p', { class: 'note' }, uang ? 'Rumus anggaran dari jumlah orang makan belum ditetapkan, jadi angkanya masih diisi langsung. PJO dan Deputi hanya melihat kolom jumlah barang.' : 'Peran ini hanya melihat anggaran jumlah barang.'));
   } };
 
   // ---------- laporan ----------

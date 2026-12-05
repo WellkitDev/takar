@@ -280,3 +280,21 @@ table.ctk{width:100%;border-collapse:collapse;margin-bottom:8px}
   .kpis{grid-template-columns:1fr 1fr}
   .drawer{width:100vw} .dr-b{padding:14px} .form{grid-template-columns:1fr;gap:4px 0}
 }
+.bellwrap{position:relative;flex:none}
+.bellwrap .btn{position:relative}
+.bellwrap .badge{position:absolute;top:-2px;right:-4px;font-size:10.5px;background:var(--yellow-bg);color:var(--yellow-t);border-radius:8px;padding:0 5px;font-weight:700}
+.pop.bell{left:auto;right:0;width:330px}
+.dot.red{background:#d9534f} .dot.blue{background:#6c9bcf}
+.masuk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:32px;width:min(420px,100%)}
+.masuk h1{font-size:22px;margin:18px 0 4px} .masuk p{color:var(--muted);margin:0 0 16px;font-size:13.5px}
+.masuk label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.masuk .btn.pri{width:100%;justify-content:center;margin-top:16px;padding:8px}
+.masuk .kaki{margin-top:16px;font-size:12px;color:var(--faint);display:flex;justify-content:space-between}
+.masuk .kaki a{color:var(--muted);text-decoration:underline}
+.mtx{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:60vh}
+.mtx table{border-collapse:separate;border-spacing:0;font-size:12.5px}
+.mtx th,.mtx td{padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap;text-align:center}
+.mtx th{position:sticky;top:0;background:#fbfbfa;font-weight:500;color:var(--muted);z-index:2}
+.mtx td:first-child,.mtx th:first-child{position:sticky;left:0;background:#fff;text-align:left;z-index:1;border-right:1px solid var(--line)}
+.mtx th:first-child{z-index:3;background:#fbfbfa}
+.mtx input[type=text]{width:170px}

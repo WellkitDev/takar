@@ -7,8 +7,9 @@ Cara membuka
   (Bisa juga klik dua kali index.html tanpa XAMPP.)
 
 Isi folder
-  index.html          halaman masuk
-  *.html              21 halaman yang saling terhubung (termasuk cetak.html untuk pengajuan dan surat jalan)
+  index.html          halaman login (kode instansi: apb atau mbg, lalu pilih peran contoh)
+  penyedia.html       panel penyedia: instansi dan kunci lisensi (tidak ditautkan dari halaman login)
+  *.html              23 halaman yang saling terhubung (termasuk cetak.html, biaya.html, akses.html)
   assets/app.css      tampilan
   assets/core.js      penyimpanan, tabel, laci, grafik, ekspor Excel
   assets/pages-a.js   ringkasan, menu, realisasi porsi, invoice, anggaran, laporan
@@ -34,3 +35,8 @@ Coba alurnya (ganti peran lewat "Lihat sebagai" di kanan atas)
   4. Accounting HO      : Nota pembelian > Catat pembayaran
   5. Quality Control    : Nota pembelian > Tandai sudah diaudit
   6. Peakmeal Leader    : Realisasi porsi > ketik angka > tombol Riwayat
+  7. Admin Gudang Site  : buka pengajuan yang sudah di-ACC > Order tambahan
+  8. Support Leader     : Biaya lain > Ajukan biaya, lalu Accounting HO membayar
+  9. Owner              : Hak akses & menu > ganti nama peran, centang halaman, ganti nama menu
+ 10. Penyedia           : penyedia.html > Kunci lisensi > Terbitkan kunci, lalu daftar di setup.html
+     (kunci contoh yang belum dipakai: TKR-DEMO-2026)

@@ -1,5 +1,5 @@
 {
- "version": 5,
+ "version": 6,
  "appName": "Takar",
  "today": "2026-12-04",
  "ui": {
@@ -11,6 +11,7 @@
  "tenants": [
   {
    "id": "t1",
+   "kode": "apb",
    "nama": "PT Anugerah Primarasa Bogatama",
    "jenis": "PT",
    "status": "Aktif",
@@ -10488,649 +10489,757 @@
      "id": "ag-11-b1",
      "bulan": "2026-11",
      "barangId": "b1",
-     "jumlah": 87400000
+     "jumlah": 87400000,
+     "qty": 257
     },
     {
      "id": "ag-12-b1",
      "bulan": "2026-12",
      "barangId": "b1",
-     "jumlah": 87950000
+     "jumlah": 87950000,
+     "qty": 258
     },
     {
      "id": "ag-11-b2",
      "bulan": "2026-11",
      "barangId": "b2",
-     "jumlah": 23350000
+     "jumlah": 23350000,
+     "qty": 809
     },
     {
      "id": "ag-12-b2",
      "bulan": "2026-12",
      "barangId": "b2",
-     "jumlah": 24950000
+     "jumlah": 24950000,
+     "qty": 864
     },
     {
      "id": "ag-11-b3",
      "bulan": "2026-11",
      "barangId": "b3",
-     "jumlah": 18500000
+     "jumlah": 18500000,
+     "qty": 138
     },
     {
      "id": "ag-12-b3",
      "bulan": "2026-12",
      "barangId": "b3",
-     "jumlah": 17400000
+     "jumlah": 17400000,
+     "qty": 130
     },
     {
      "id": "ag-11-b4",
      "bulan": "2026-11",
      "barangId": "b4",
-     "jumlah": 26750000
+     "jumlah": 26750000,
+     "qty": 791
     },
     {
      "id": "ag-12-b4",
      "bulan": "2026-12",
      "barangId": "b4",
-     "jumlah": 27700000
+     "jumlah": 27700000,
+     "qty": 819
     },
     {
      "id": "ag-11-b5",
      "bulan": "2026-11",
      "barangId": "b5",
-     "jumlah": 16950000
+     "jumlah": 16950000,
+     "qty": 605
     },
     {
      "id": "ag-12-b5",
      "bulan": "2026-12",
      "barangId": "b5",
-     "jumlah": 17900000
+     "jumlah": 17900000,
+     "qty": 638
     },
     {
      "id": "ag-11-b6",
      "bulan": "2026-11",
      "barangId": "b6",
-     "jumlah": 15800000
+     "jumlah": 15800000,
+     "qty": 602
     },
     {
      "id": "ag-12-b6",
      "bulan": "2026-12",
      "barangId": "b6",
-     "jumlah": 14350000
+     "jumlah": 14350000,
+     "qty": 547
     },
     {
      "id": "ag-11-b7",
      "bulan": "2026-11",
      "barangId": "b7",
-     "jumlah": 35300000
+     "jumlah": 35300000,
+     "qty": 778
     },
     {
      "id": "ag-12-b7",
      "bulan": "2026-12",
      "barangId": "b7",
-     "jumlah": 37650000
+     "jumlah": 37650000,
+     "qty": 829
     },
     {
      "id": "ag-11-b8",
      "bulan": "2026-11",
      "barangId": "b8",
-     "jumlah": 21700000
+     "jumlah": 21700000,
+     "qty": 708
     },
     {
      "id": "ag-12-b8",
      "bulan": "2026-12",
      "barangId": "b8",
-     "jumlah": 21400000
+     "jumlah": 21400000,
+     "qty": 697
     },
     {
      "id": "ag-11-b9",
      "bulan": "2026-11",
      "barangId": "b9",
-     "jumlah": 38150000
+     "jumlah": 38150000,
+     "qty": 445
     },
     {
      "id": "ag-12-b9",
      "bulan": "2026-12",
      "barangId": "b9",
-     "jumlah": 38950000
+     "jumlah": 38950000,
+     "qty": 454
     },
     {
      "id": "ag-11-b10",
      "bulan": "2026-11",
      "barangId": "b10",
-     "jumlah": 26050000
+     "jumlah": 26050000,
+     "qty": 899
     },
     {
      "id": "ag-12-b10",
      "bulan": "2026-12",
      "barangId": "b10",
-     "jumlah": 28250000
+     "jumlah": 28250000,
+     "qty": 976
     },
     {
      "id": "ag-11-b11",
      "bulan": "2026-11",
      "barangId": "b11",
-     "jumlah": 19800000
+     "jumlah": 19800000,
+     "qty": 782
     },
     {
      "id": "ag-12-b11",
      "bulan": "2026-12",
      "barangId": "b11",
-     "jumlah": 18750000
+     "jumlah": 18750000,
+     "qty": 741
     },
     {
      "id": "ag-11-b12",
      "bulan": "2026-11",
      "barangId": "b12",
-     "jumlah": 21200000
+     "jumlah": 21200000,
+     "qty": 355
     },
     {
      "id": "ag-12-b12",
      "bulan": "2026-12",
      "barangId": "b12",
-     "jumlah": 19150000
+     "jumlah": 19150000,
+     "qty": 320
     },
     {
      "id": "ag-11-b13",
      "bulan": "2026-11",
      "barangId": "b13",
-     "jumlah": 5050000
+     "jumlah": 5050000,
+     "qty": 352
     },
     {
      "id": "ag-12-b13",
      "bulan": "2026-12",
      "barangId": "b13",
-     "jumlah": 5000000
+     "jumlah": 5000000,
+     "qty": 348
     },
     {
      "id": "ag-11-b14",
      "bulan": "2026-11",
      "barangId": "b14",
-     "jumlah": 3950000
+     "jumlah": 3950000,
+     "qty": 326
     },
     {
      "id": "ag-12-b14",
      "bulan": "2026-12",
      "barangId": "b14",
-     "jumlah": 4000000
+     "jumlah": 4000000,
+     "qty": 331
     },
     {
      "id": "ag-11-b15",
      "bulan": "2026-11",
      "barangId": "b15",
-     "jumlah": 4000000
+     "jumlah": 4000000,
+     "qty": 72
     },
     {
      "id": "ag-12-b15",
      "bulan": "2026-12",
      "barangId": "b15",
-     "jumlah": 4000000
+     "jumlah": 4000000,
+     "qty": 73
     },
     {
      "id": "ag-11-b16",
      "bulan": "2026-11",
      "barangId": "b16",
-     "jumlah": 3700000
+     "jumlah": 3700000,
+     "qty": 62
     },
     {
      "id": "ag-12-b16",
      "bulan": "2026-12",
      "barangId": "b16",
-     "jumlah": 3850000
+     "jumlah": 3850000,
+     "qty": 64
     },
     {
      "id": "ag-11-b17",
      "bulan": "2026-11",
      "barangId": "b17",
-     "jumlah": 3300000
+     "jumlah": 3300000,
+     "qty": 145
     },
     {
      "id": "ag-12-b17",
      "bulan": "2026-12",
      "barangId": "b17",
-     "jumlah": 3150000
+     "jumlah": 3150000,
+     "qty": 138
     },
     {
      "id": "ag-11-b18",
      "bulan": "2026-11",
      "barangId": "b18",
-     "jumlah": 4550000
+     "jumlah": 4550000,
+     "qty": 155
     },
     {
      "id": "ag-12-b18",
      "bulan": "2026-12",
      "barangId": "b18",
-     "jumlah": 4150000
+     "jumlah": 4150000,
+     "qty": 143
     },
     {
      "id": "ag-11-b19",
      "bulan": "2026-11",
      "barangId": "b19",
-     "jumlah": 4100000
+     "jumlah": 4100000,
+     "qty": 116
     },
     {
      "id": "ag-12-b19",
      "bulan": "2026-12",
      "barangId": "b19",
-     "jumlah": 3900000
+     "jumlah": 3900000,
+     "qty": 111
     },
     {
      "id": "ag-11-b20",
      "bulan": "2026-11",
      "barangId": "b20",
-     "jumlah": 5950000
+     "jumlah": 5950000,
+     "qty": 426
     },
     {
      "id": "ag-12-b20",
      "bulan": "2026-12",
      "barangId": "b20",
-     "jumlah": 5750000
+     "jumlah": 5750000,
+     "qty": 413
     },
     {
      "id": "ag-11-b21",
      "bulan": "2026-11",
      "barangId": "b21",
-     "jumlah": 6700000
+     "jumlah": 6700000,
+     "qty": 419
     },
     {
      "id": "ag-12-b21",
      "bulan": "2026-12",
      "barangId": "b21",
-     "jumlah": 7450000
+     "jumlah": 7450000,
+     "qty": 465
     },
     {
      "id": "ag-11-b22",
      "bulan": "2026-11",
      "barangId": "b22",
-     "jumlah": 4550000
+     "jumlah": 4550000,
+     "qty": 297
     },
     {
      "id": "ag-12-b22",
      "bulan": "2026-12",
      "barangId": "b22",
-     "jumlah": 5050000
+     "jumlah": 5050000,
+     "qty": 327
     },
     {
      "id": "ag-11-b23",
      "bulan": "2026-11",
      "barangId": "b23",
-     "jumlah": 4450000
+     "jumlah": 4450000,
+     "qty": 483
     },
     {
      "id": "ag-12-b23",
      "bulan": "2026-12",
      "barangId": "b23",
-     "jumlah": 4600000
+     "jumlah": 4600000,
+     "qty": 498
     },
     {
      "id": "ag-11-b24",
      "bulan": "2026-11",
      "barangId": "b24",
-     "jumlah": 2650000
+     "jumlah": 2650000,
+     "qty": 214
     },
     {
      "id": "ag-12-b24",
      "bulan": "2026-12",
      "barangId": "b24",
-     "jumlah": 2650000
+     "jumlah": 2650000,
+     "qty": 215
     },
     {
      "id": "ag-11-b25",
      "bulan": "2026-11",
      "barangId": "b25",
-     "jumlah": 5750000
+     "jumlah": 5750000,
+     "qty": 407
     },
     {
      "id": "ag-12-b25",
      "bulan": "2026-12",
      "barangId": "b25",
-     "jumlah": 5750000
+     "jumlah": 5750000,
+     "qty": 404
     },
     {
      "id": "ag-11-b26",
      "bulan": "2026-11",
      "barangId": "b26",
-     "jumlah": 4950000
+     "jumlah": 4950000,
+     "qty": 493
     },
     {
      "id": "ag-12-b26",
      "bulan": "2026-12",
      "barangId": "b26",
-     "jumlah": 5150000
+     "jumlah": 5150000,
+     "qty": 514
     },
     {
      "id": "ag-11-b27",
      "bulan": "2026-11",
      "barangId": "b27",
-     "jumlah": 4800000
+     "jumlah": 4800000,
+     "qty": 1561
     },
     {
      "id": "ag-12-b27",
      "bulan": "2026-12",
      "barangId": "b27",
-     "jumlah": 4700000
+     "jumlah": 4700000,
+     "qty": 1536
     },
     {
      "id": "ag-11-b28",
      "bulan": "2026-11",
      "barangId": "b28",
-     "jumlah": 5950000
+     "jumlah": 5950000,
+     "qty": 1966
     },
     {
      "id": "ag-12-b28",
      "bulan": "2026-12",
      "barangId": "b28",
-     "jumlah": 5700000
+     "jumlah": 5700000,
+     "qty": 1895
     },
     {
      "id": "ag-11-b29",
      "bulan": "2026-11",
      "barangId": "b29",
-     "jumlah": 4400000
+     "jumlah": 4400000,
+     "qty": 475
     },
     {
      "id": "ag-12-b29",
      "bulan": "2026-12",
      "barangId": "b29",
-     "jumlah": 4800000
+     "jumlah": 4800000,
+     "qty": 519
     },
     {
      "id": "ag-11-b30",
      "bulan": "2026-11",
      "barangId": "b30",
-     "jumlah": 4200000
+     "jumlah": 4200000,
+     "qty": 417
     },
     {
      "id": "ag-12-b30",
      "bulan": "2026-12",
      "barangId": "b30",
-     "jumlah": 4150000
+     "jumlah": 4150000,
+     "qty": 411
     },
     {
      "id": "ag-11-b31",
      "bulan": "2026-11",
      "barangId": "b31",
-     "jumlah": 6700000
+     "jumlah": 6700000,
+     "qty": 276
     },
     {
      "id": "ag-12-b31",
      "bulan": "2026-12",
      "barangId": "b31",
-     "jumlah": 7200000
+     "jumlah": 7200000,
+     "qty": 297
     },
     {
      "id": "ag-11-b32",
      "bulan": "2026-11",
      "barangId": "b32",
-     "jumlah": 7600000
+     "jumlah": 7600000,
+     "qty": 945
     },
     {
      "id": "ag-12-b32",
      "bulan": "2026-12",
      "barangId": "b32",
-     "jumlah": 6950000
+     "jumlah": 6950000,
+     "qty": 864
     },
     {
      "id": "ag-11-b33",
      "bulan": "2026-11",
      "barangId": "b33",
-     "jumlah": 6300000
+     "jumlah": 6300000,
+     "qty": 415
     },
     {
      "id": "ag-12-b33",
      "bulan": "2026-12",
      "barangId": "b33",
-     "jumlah": 6600000
+     "jumlah": 6600000,
+     "qty": 435
     },
     {
      "id": "ag-11-b34",
      "bulan": "2026-11",
      "barangId": "b34",
-     "jumlah": 9400000
+     "jumlah": 9400000,
+     "qty": 625
     },
     {
      "id": "ag-12-b34",
      "bulan": "2026-12",
      "barangId": "b34",
-     "jumlah": 9200000
+     "jumlah": 9200000,
+     "qty": 610
     },
     {
      "id": "ag-11-b35",
      "bulan": "2026-11",
      "barangId": "b35",
-     "jumlah": 8800000
+     "jumlah": 8800000,
+     "qty": 885
     },
     {
      "id": "ag-12-b35",
      "bulan": "2026-12",
      "barangId": "b35",
-     "jumlah": 8000000
+     "jumlah": 8000000,
+     "qty": 804
     },
     {
      "id": "ag-11-b36",
      "bulan": "2026-11",
      "barangId": "b36",
-     "jumlah": 5200000
+     "jumlah": 5200000,
+     "qty": 511
     },
     {
      "id": "ag-12-b36",
      "bulan": "2026-12",
      "barangId": "b36",
-     "jumlah": 5000000
+     "jumlah": 5000000,
+     "qty": 490
     },
     {
      "id": "ag-11-b37",
      "bulan": "2026-11",
      "barangId": "b37",
-     "jumlah": 6700000
+     "jumlah": 6700000,
+     "qty": 300
     },
     {
      "id": "ag-12-b37",
      "bulan": "2026-12",
      "barangId": "b37",
-     "jumlah": 6850000
+     "jumlah": 6850000,
+     "qty": 306
     },
     {
      "id": "ag-11-b38",
      "bulan": "2026-11",
      "barangId": "b38",
-     "jumlah": 3500000
+     "jumlah": 3500000,
+     "qty": 88
     },
     {
      "id": "ag-12-b38",
      "bulan": "2026-12",
      "barangId": "b38",
-     "jumlah": 3750000
+     "jumlah": 3750000,
+     "qty": 95
     },
     {
      "id": "ag-11-b39",
      "bulan": "2026-11",
      "barangId": "b39",
-     "jumlah": 2250000
+     "jumlah": 2250000,
+     "qty": 41
     },
     {
      "id": "ag-12-b39",
      "bulan": "2026-12",
      "barangId": "b39",
-     "jumlah": 2200000
+     "jumlah": 2200000,
+     "qty": 41
     },
     {
      "id": "ag-11-b40",
      "bulan": "2026-11",
      "barangId": "b40",
-     "jumlah": 1850000
+     "jumlah": 1850000,
+     "qty": 69
     },
     {
      "id": "ag-12-b40",
      "bulan": "2026-12",
      "barangId": "b40",
-     "jumlah": 2000000
+     "jumlah": 2000000,
+     "qty": 74
     },
     {
      "id": "ag-11-b41",
      "bulan": "2026-11",
      "barangId": "b41",
-     "jumlah": 5150000
+     "jumlah": 5150000,
+     "qty": 6
     },
     {
      "id": "ag-12-b41",
      "bulan": "2026-12",
      "barangId": "b41",
-     "jumlah": 5150000
+     "jumlah": 5150000,
+     "qty": 6
     },
     {
      "id": "ag-11-b42",
      "bulan": "2026-11",
      "barangId": "b42",
-     "jumlah": 2200000
+     "jumlah": 2200000,
+     "qty": 14
     },
     {
      "id": "ag-12-b42",
      "bulan": "2026-12",
      "barangId": "b42",
-     "jumlah": 2200000
+     "jumlah": 2200000,
+     "qty": 14
     },
     {
      "id": "ag-11-b43",
      "bulan": "2026-11",
      "barangId": "b43",
-     "jumlah": 2150000
+     "jumlah": 2150000,
+     "qty": 21
     },
     {
      "id": "ag-12-b43",
      "bulan": "2026-12",
      "barangId": "b43",
-     "jumlah": 2200000
+     "jumlah": 2200000,
+     "qty": 22
     },
     {
      "id": "ag-11-b44",
      "bulan": "2026-11",
      "barangId": "b44",
-     "jumlah": 2150000
+     "jumlah": 2150000,
+     "qty": 119
     },
     {
      "id": "ag-12-b44",
      "bulan": "2026-12",
      "barangId": "b44",
-     "jumlah": 2200000
+     "jumlah": 2200000,
+     "qty": 120
     },
     {
      "id": "ag-11-b45",
      "bulan": "2026-11",
      "barangId": "b45",
-     "jumlah": 2500000
+     "jumlah": 2500000,
+     "qty": 57
     },
     {
      "id": "ag-12-b45",
      "bulan": "2026-12",
      "barangId": "b45",
-     "jumlah": 2400000
+     "jumlah": 2400000,
+     "qty": 56
     },
     {
      "id": "ag-11-b46",
      "bulan": "2026-11",
      "barangId": "b46",
-     "jumlah": 5250000
+     "jumlah": 5250000,
+     "qty": 14
     },
     {
      "id": "ag-12-b46",
      "bulan": "2026-12",
      "barangId": "b46",
-     "jumlah": 5350000
+     "jumlah": 5350000,
+     "qty": 14
     },
     {
      "id": "ag-11-b47",
      "bulan": "2026-11",
      "barangId": "b47",
-     "jumlah": 1600000
+     "jumlah": 1600000,
+     "qty": 136
     },
     {
      "id": "ag-12-b47",
      "bulan": "2026-12",
      "barangId": "b47",
-     "jumlah": 1700000
+     "jumlah": 1700000,
+     "qty": 145
     },
     {
      "id": "ag-11-b48",
      "bulan": "2026-11",
      "barangId": "b48",
-     "jumlah": 36400000
+     "jumlah": 36400000,
+     "qty": 164
     },
     {
      "id": "ag-12-b48",
      "bulan": "2026-12",
      "barangId": "b48",
-     "jumlah": 33000000
+     "jumlah": 33000000,
+     "qty": 149
     },
     {
      "id": "ag-11-b49",
      "bulan": "2026-11",
      "barangId": "b49",
-     "jumlah": 9150000
+     "jumlah": 9150000,
+     "qty": 1300
     },
     {
      "id": "ag-12-b49",
      "bulan": "2026-12",
      "barangId": "b49",
-     "jumlah": 8550000
+     "jumlah": 8550000,
+     "qty": 1216
     },
     {
      "id": "ag-11-b50",
      "bulan": "2026-11",
      "barangId": "b50",
-     "jumlah": 5150000
+     "jumlah": 5150000,
+     "qty": 125
     },
     {
      "id": "ag-12-b50",
      "bulan": "2026-12",
      "barangId": "b50",
-     "jumlah": 5100000
+     "jumlah": 5100000,
+     "qty": 124
     },
     {
      "id": "ag-11-b51",
      "bulan": "2026-11",
      "barangId": "b51",
-     "jumlah": 5050000
+     "jumlah": 5050000,
+     "qty": 37
     },
     {
      "id": "ag-12-b51",
      "bulan": "2026-12",
      "barangId": "b51",
-     "jumlah": 5300000
+     "jumlah": 5300000,
+     "qty": 39
     },
     {
      "id": "ag-11-b52",
      "bulan": "2026-11",
      "barangId": "b52",
-     "jumlah": 3550000
+     "jumlah": 3550000,
+     "qty": 8
     },
     {
      "id": "ag-12-b52",
      "bulan": "2026-12",
      "barangId": "b52",
-     "jumlah": 3350000
+     "jumlah": 3350000,
+     "qty": 8
     },
     {
      "id": "ag-11-b53",
      "bulan": "2026-11",
      "barangId": "b53",
-     "jumlah": 15750000
+     "jumlah": 15750000,
+     "qty": 607
     },
     {
      "id": "ag-12-b53",
      "bulan": "2026-12",
      "barangId": "b53",
-     "jumlah": 16150000
+     "jumlah": 16150000,
+     "qty": 622
     },
     {
      "id": "ag-11-b54",
      "bulan": "2026-11",
      "barangId": "b54",
-     "jumlah": 43000000
+     "jumlah": 43000000,
+     "qty": 347
     },
     {
      "id": "ag-12-b54",
      "bulan": "2026-12",
      "barangId": "b54",
-     "jumlah": 45400000
+     "jumlah": 45400000,
+     "qty": 366
     }
    ],
    "pengajuan": [
@@ -29019,10 +29128,173 @@
      "metode": "Transfer bank",
      "ref": "RK 02/12 no. 119"
     }
-   ]
+   ],
+   "biaya": [
+    {
+     "id": "bl1",
+     "no": "BL-2611-001",
+     "tanggal": "2026-11-06",
+     "jenis": "Operasional",
+     "ket": "Servis dan ganti oli mobil boks",
+     "jumlah": 1850000,
+     "status": "Dibayar",
+     "pemohon": "Rudi Hartono",
+     "log": [
+      {
+       "t": "2026-11-06 09:30",
+       "oleh": "Rudi Hartono",
+       "aksi": "Diajukan",
+       "ket": "1 foto bukti"
+      },
+      {
+       "t": "2026-11-07 14:00",
+       "oleh": "Sari Wulandari",
+       "aksi": "Dibayar",
+       "ket": "Transfer bank"
+      }
+     ]
+    },
+    {
+     "id": "bl2",
+     "no": "BL-2611-002",
+     "tanggal": "2026-11-12",
+     "jenis": "Lain-lain",
+     "ket": "ATK dan kertas nota gudang",
+     "jumlah": 420000,
+     "status": "Dibayar",
+     "pemohon": "Rudi Hartono",
+     "log": [
+      {
+       "t": "2026-11-12 09:30",
+       "oleh": "Rudi Hartono",
+       "aksi": "Diajukan",
+       "ket": "1 foto bukti"
+      },
+      {
+       "t": "2026-11-13 14:00",
+       "oleh": "Sari Wulandari",
+       "aksi": "Dibayar",
+       "ket": "Transfer bank"
+      }
+     ]
+    },
+    {
+     "id": "bl3",
+     "no": "BL-2611-003",
+     "tanggal": "2026-11-19",
+     "jenis": "Luar budget",
+     "ket": "Tiket pesawat Jambi - Jakarta pulang pergi",
+     "jumlah": 3200000,
+     "status": "Dibayar",
+     "pemohon": "Rudi Hartono",
+     "log": [
+      {
+       "t": "2026-11-19 09:30",
+       "oleh": "Rudi Hartono",
+       "aksi": "Diajukan",
+       "ket": "1 foto bukti"
+      },
+      {
+       "t": "2026-11-20 14:00",
+       "oleh": "Sari Wulandari",
+       "aksi": "Dibayar",
+       "ket": "Transfer bank"
+      }
+     ]
+    },
+    {
+     "id": "bl4",
+     "no": "BL-2611-004",
+     "tanggal": "2026-11-24",
+     "jenis": "Operasional",
+     "ket": "Perbaikan freezer gudang site",
+     "jumlah": 2750000,
+     "status": "Dibayar",
+     "pemohon": "Rudi Hartono",
+     "log": [
+      {
+       "t": "2026-11-24 09:30",
+       "oleh": "Rudi Hartono",
+       "aksi": "Diajukan",
+       "ket": "1 foto bukti"
+      },
+      {
+       "t": "2026-11-25 14:00",
+       "oleh": "Sari Wulandari",
+       "aksi": "Dibayar",
+       "ket": "Transfer bank"
+      }
+     ]
+    },
+    {
+     "id": "bl5",
+     "no": "BL-2612-001",
+     "tanggal": "2026-12-01",
+     "jenis": "Operasional",
+     "ket": "BBM mobil boks minggu pertama",
+     "jumlah": 900000,
+     "status": "Dibayar",
+     "pemohon": "Rudi Hartono",
+     "log": [
+      {
+       "t": "2026-12-01 09:30",
+       "oleh": "Rudi Hartono",
+       "aksi": "Diajukan",
+       "ket": "1 foto bukti"
+      },
+      {
+       "t": "2026-12-02 14:00",
+       "oleh": "Sari Wulandari",
+       "aksi": "Dibayar",
+       "ket": "Transfer bank"
+      }
+     ]
+    },
+    {
+     "id": "bl6",
+     "no": "BL-2612-002",
+     "tanggal": "2026-12-03",
+     "jenis": "Luar budget",
+     "ket": "Akomodasi tamu audit klien",
+     "jumlah": 1500000,
+     "status": "Diajukan",
+     "pemohon": "Rudi Hartono",
+     "log": [
+      {
+       "t": "2026-12-03 09:30",
+       "oleh": "Rudi Hartono",
+       "aksi": "Diajukan",
+       "ket": "1 foto bukti"
+      }
+     ]
+    },
+    {
+     "id": "bl7",
+     "no": "BL-2612-003",
+     "tanggal": "2026-12-04",
+     "jenis": "Lain-lain",
+     "ket": "Seragam dapur 6 orang",
+     "jumlah": 1080000,
+     "status": "Diajukan",
+     "pemohon": "Rudi Hartono",
+     "log": [
+      {
+       "t": "2026-12-04 09:30",
+       "oleh": "Rudi Hartono",
+       "aksi": "Diajukan",
+       "ket": "1 foto bukti"
+      }
+     ]
+    }
+   ],
+   "akses": {},
+   "peranLabel": {},
+   "menuLabel": {},
+   "log": []
   },
   {
    "id": "t2",
+   "kode": "mbg",
    "nama": "Dapur MBG Contoh",
    "jenis": "Dapur MBG",
    "status": "Aktif",
@@ -30566,553 +30838,645 @@
      "id": "ag-11-b1",
      "bulan": "2026-11",
      "barangId": "b1",
-     "jumlah": 75750000
+     "jumlah": 75750000,
+     "qty": 220
     },
     {
      "id": "ag-12-b1",
      "bulan": "2026-12",
      "barangId": "b1",
-     "jumlah": 81650000
+     "jumlah": 81650000,
+     "qty": 238
     },
     {
      "id": "ag-11-b2",
      "bulan": "2026-11",
      "barangId": "b2",
-     "jumlah": 33300000
+     "jumlah": 33300000,
+     "qty": 1177
     },
     {
      "id": "ag-12-b2",
      "bulan": "2026-12",
      "barangId": "b2",
-     "jumlah": 32750000
+     "jumlah": 32750000,
+     "qty": 1158
     },
     {
      "id": "ag-11-b3",
      "bulan": "2026-11",
      "barangId": "b3",
-     "jumlah": 14450000
+     "jumlah": 14450000,
+     "qty": 110
     },
     {
      "id": "ag-12-b3",
      "bulan": "2026-12",
      "barangId": "b3",
-     "jumlah": 13450000
+     "jumlah": 13450000,
+     "qty": 103
     },
     {
      "id": "ag-11-b4",
      "bulan": "2026-11",
      "barangId": "b4",
-     "jumlah": 20350000
+     "jumlah": 20350000,
+     "qty": 602
     },
     {
      "id": "ag-12-b4",
      "bulan": "2026-12",
      "barangId": "b4",
-     "jumlah": 20550000
+     "jumlah": 20550000,
+     "qty": 607
     },
     {
      "id": "ag-11-b5",
      "bulan": "2026-11",
      "barangId": "b5",
-     "jumlah": 25700000
+     "jumlah": 25700000,
+     "qty": 907
     },
     {
      "id": "ag-12-b5",
      "bulan": "2026-12",
      "barangId": "b5",
-     "jumlah": 25300000
+     "jumlah": 25300000,
+     "qty": 894
     },
     {
      "id": "ag-11-b6",
      "bulan": "2026-11",
      "barangId": "b6",
-     "jumlah": 21050000
+     "jumlah": 21050000,
+     "qty": 804
     },
     {
      "id": "ag-12-b6",
      "bulan": "2026-12",
      "barangId": "b6",
-     "jumlah": 21600000
+     "jumlah": 21600000,
+     "qty": 824
     },
     {
      "id": "ag-11-b7",
      "bulan": "2026-11",
      "barangId": "b7",
-     "jumlah": 22200000
+     "jumlah": 22200000,
+     "qty": 490
     },
     {
      "id": "ag-12-b7",
      "bulan": "2026-12",
      "barangId": "b7",
-     "jumlah": 23850000
+     "jumlah": 23850000,
+     "qty": 527
     },
     {
      "id": "ag-11-b8",
      "bulan": "2026-11",
      "barangId": "b8",
-     "jumlah": 21650000
+     "jumlah": 21650000,
+     "qty": 703
     },
     {
      "id": "ag-12-b8",
      "bulan": "2026-12",
      "barangId": "b8",
-     "jumlah": 23000000
+     "jumlah": 23000000,
+     "qty": 747
     },
     {
      "id": "ag-11-b9",
      "bulan": "2026-11",
      "barangId": "b9",
-     "jumlah": 24750000
+     "jumlah": 24750000,
+     "qty": 288
     },
     {
      "id": "ag-12-b9",
      "bulan": "2026-12",
      "barangId": "b9",
-     "jumlah": 23800000
+     "jumlah": 23800000,
+     "qty": 277
     },
     {
      "id": "ag-11-b10",
      "bulan": "2026-11",
      "barangId": "b10",
-     "jumlah": 20050000
+     "jumlah": 20050000,
+     "qty": 695
     },
     {
      "id": "ag-12-b10",
      "bulan": "2026-12",
      "barangId": "b10",
-     "jumlah": 20850000
+     "jumlah": 20850000,
+     "qty": 723
     },
     {
      "id": "ag-11-b11",
      "bulan": "2026-11",
      "barangId": "b11",
-     "jumlah": 29750000
+     "jumlah": 29750000,
+     "qty": 1182
     },
     {
      "id": "ag-12-b11",
      "bulan": "2026-12",
      "barangId": "b11",
-     "jumlah": 29600000
+     "jumlah": 29600000,
+     "qty": 1175
     },
     {
      "id": "ag-11-b12",
      "bulan": "2026-11",
      "barangId": "b12",
-     "jumlah": 7350000
+     "jumlah": 7350000,
+     "qty": 125
     },
     {
      "id": "ag-12-b12",
      "bulan": "2026-12",
      "barangId": "b12",
-     "jumlah": 7150000
+     "jumlah": 7150000,
+     "qty": 121
     },
     {
      "id": "ag-11-b13",
      "bulan": "2026-11",
      "barangId": "b13",
-     "jumlah": 3800000
+     "jumlah": 3800000,
+     "qty": 270
     },
     {
      "id": "ag-12-b13",
      "bulan": "2026-12",
      "barangId": "b13",
-     "jumlah": 3950000
+     "jumlah": 3950000,
+     "qty": 281
     },
     {
      "id": "ag-11-b14",
      "bulan": "2026-11",
      "barangId": "b14",
-     "jumlah": 4300000
+     "jumlah": 4300000,
+     "qty": 357
     },
     {
      "id": "ag-12-b14",
      "bulan": "2026-12",
      "barangId": "b14",
-     "jumlah": 4550000
+     "jumlah": 4550000,
+     "qty": 377
     },
     {
      "id": "ag-11-b15",
      "bulan": "2026-11",
      "barangId": "b15",
-     "jumlah": 5050000
+     "jumlah": 5050000,
+     "qty": 92
     },
     {
      "id": "ag-12-b15",
      "bulan": "2026-12",
      "barangId": "b15",
-     "jumlah": 5400000
+     "jumlah": 5400000,
+     "qty": 97
     },
     {
      "id": "ag-11-b16",
      "bulan": "2026-11",
      "barangId": "b16",
-     "jumlah": 4050000
+     "jumlah": 4050000,
+     "qty": 67
     },
     {
      "id": "ag-12-b16",
      "bulan": "2026-12",
      "barangId": "b16",
-     "jumlah": 3750000
+     "jumlah": 3750000,
+     "qty": 62
     },
     {
      "id": "ag-11-b17",
      "bulan": "2026-11",
      "barangId": "b17",
-     "jumlah": 3200000
+     "jumlah": 3200000,
+     "qty": 138
     },
     {
      "id": "ag-12-b17",
      "bulan": "2026-12",
      "barangId": "b17",
-     "jumlah": 3150000
+     "jumlah": 3150000,
+     "qty": 137
     },
     {
      "id": "ag-11-b18",
      "bulan": "2026-11",
      "barangId": "b18",
-     "jumlah": 4950000
+     "jumlah": 4950000,
+     "qty": 171
     },
     {
      "id": "ag-12-b18",
      "bulan": "2026-12",
      "barangId": "b18",
-     "jumlah": 4900000
+     "jumlah": 4900000,
+     "qty": 170
     },
     {
      "id": "ag-11-b19",
      "bulan": "2026-11",
      "barangId": "b19",
-     "jumlah": 4550000
+     "jumlah": 4550000,
+     "qty": 129
     },
     {
      "id": "ag-12-b19",
      "bulan": "2026-12",
      "barangId": "b19",
-     "jumlah": 4650000
+     "jumlah": 4650000,
+     "qty": 132
     },
     {
      "id": "ag-11-b20",
      "bulan": "2026-11",
      "barangId": "b20",
-     "jumlah": 3200000
+     "jumlah": 3200000,
+     "qty": 227
     },
     {
      "id": "ag-12-b20",
      "bulan": "2026-12",
      "barangId": "b20",
-     "jumlah": 3450000
+     "jumlah": 3450000,
+     "qty": 245
     },
     {
      "id": "ag-11-b21",
      "bulan": "2026-11",
      "barangId": "b21",
-     "jumlah": 3500000
+     "jumlah": 3500000,
+     "qty": 216
     },
     {
      "id": "ag-12-b21",
      "bulan": "2026-12",
      "barangId": "b21",
-     "jumlah": 3650000
+     "jumlah": 3650000,
+     "qty": 226
     },
     {
      "id": "ag-11-b22",
      "bulan": "2026-11",
      "barangId": "b22",
-     "jumlah": 5000000
+     "jumlah": 5000000,
+     "qty": 336
     },
     {
      "id": "ag-12-b22",
      "bulan": "2026-12",
      "barangId": "b22",
-     "jumlah": 4900000
+     "jumlah": 4900000,
+     "qty": 329
     },
     {
      "id": "ag-11-b23",
      "bulan": "2026-11",
      "barangId": "b23",
-     "jumlah": 4800000
+     "jumlah": 4800000,
+     "qty": 527
     },
     {
      "id": "ag-12-b23",
      "bulan": "2026-12",
      "barangId": "b23",
-     "jumlah": 4900000
+     "jumlah": 4900000,
+     "qty": 540
     },
     {
      "id": "ag-11-b24",
      "bulan": "2026-11",
      "barangId": "b24",
-     "jumlah": 4250000
+     "jumlah": 4250000,
+     "qty": 353
     },
     {
      "id": "ag-12-b24",
      "bulan": "2026-12",
      "barangId": "b24",
-     "jumlah": 4650000
+     "jumlah": 4650000,
+     "qty": 385
     },
     {
      "id": "ag-11-b25",
      "bulan": "2026-11",
      "barangId": "b25",
-     "jumlah": 2400000
+     "jumlah": 2400000,
+     "qty": 169
     },
     {
      "id": "ag-12-b25",
      "bulan": "2026-12",
      "barangId": "b25",
-     "jumlah": 2600000
+     "jumlah": 2600000,
+     "qty": 183
     },
     {
      "id": "ag-11-b26",
      "bulan": "2026-11",
      "barangId": "b26",
-     "jumlah": 4200000
+     "jumlah": 4200000,
+     "qty": 414
     },
     {
      "id": "ag-12-b26",
      "bulan": "2026-12",
      "barangId": "b26",
-     "jumlah": 4600000
+     "jumlah": 4600000,
+     "qty": 453
     },
     {
      "id": "ag-11-b27",
      "bulan": "2026-11",
      "barangId": "b27",
-     "jumlah": 4250000
+     "jumlah": 4250000,
+     "qty": 1401
     },
     {
      "id": "ag-12-b27",
      "bulan": "2026-12",
      "barangId": "b27",
-     "jumlah": 4600000
+     "jumlah": 4600000,
+     "qty": 1509
     },
     {
      "id": "ag-11-b28",
      "bulan": "2026-11",
      "barangId": "b28",
-     "jumlah": 4200000
+     "jumlah": 4200000,
+     "qty": 1374
     },
     {
      "id": "ag-12-b28",
      "bulan": "2026-12",
      "barangId": "b28",
-     "jumlah": 4100000
+     "jumlah": 4100000,
+     "qty": 1338
     },
     {
      "id": "ag-11-b29",
      "bulan": "2026-11",
      "barangId": "b29",
-     "jumlah": 3850000
+     "jumlah": 3850000,
+     "qty": 425
     },
     {
      "id": "ag-12-b29",
      "bulan": "2026-12",
      "barangId": "b29",
-     "jumlah": 3650000
+     "jumlah": 3650000,
+     "qty": 404
     },
     {
      "id": "ag-11-b30",
      "bulan": "2026-11",
      "barangId": "b30",
-     "jumlah": 3450000
+     "jumlah": 3450000,
+     "qty": 341
     },
     {
      "id": "ag-12-b30",
      "bulan": "2026-12",
      "barangId": "b30",
-     "jumlah": 3650000
+     "jumlah": 3650000,
+     "qty": 359
     },
     {
      "id": "ag-11-b31",
      "bulan": "2026-11",
      "barangId": "b31",
-     "jumlah": 5050000
+     "jumlah": 5050000,
+     "qty": 207
     },
     {
      "id": "ag-12-b31",
      "bulan": "2026-12",
      "barangId": "b31",
-     "jumlah": 5000000
+     "jumlah": 5000000,
+     "qty": 207
     },
     {
      "id": "ag-11-b32",
      "bulan": "2026-11",
      "barangId": "b32",
-     "jumlah": 5300000
+     "jumlah": 5300000,
+     "qty": 655
     },
     {
      "id": "ag-12-b32",
      "bulan": "2026-12",
      "barangId": "b32",
-     "jumlah": 5550000
+     "jumlah": 5550000,
+     "qty": 685
     },
     {
      "id": "ag-11-b33",
      "bulan": "2026-11",
      "barangId": "b33",
-     "jumlah": 5600000
+     "jumlah": 5600000,
+     "qty": 376
     },
     {
      "id": "ag-12-b33",
      "bulan": "2026-12",
      "barangId": "b33",
-     "jumlah": 5700000
+     "jumlah": 5700000,
+     "qty": 382
     },
     {
      "id": "ag-11-b34",
      "bulan": "2026-11",
      "barangId": "b34",
-     "jumlah": 5550000
+     "jumlah": 5550000,
+     "qty": 366
     },
     {
      "id": "ag-12-b34",
      "bulan": "2026-12",
      "barangId": "b34",
-     "jumlah": 6000000
+     "jumlah": 6000000,
+     "qty": 396
     },
     {
      "id": "ag-11-b35",
      "bulan": "2026-11",
      "barangId": "b35",
-     "jumlah": 4500000
+     "jumlah": 4500000,
+     "qty": 457
     },
     {
      "id": "ag-12-b35",
      "bulan": "2026-12",
      "barangId": "b35",
-     "jumlah": 4250000
+     "jumlah": 4250000,
+     "qty": 430
     },
     {
      "id": "ag-11-b36",
      "bulan": "2026-11",
      "barangId": "b36",
-     "jumlah": 7400000
+     "jumlah": 7400000,
+     "qty": 728
     },
     {
      "id": "ag-12-b36",
      "bulan": "2026-12",
      "barangId": "b36",
-     "jumlah": 7600000
+     "jumlah": 7600000,
+     "qty": 750
     },
     {
      "id": "ag-11-b37",
      "bulan": "2026-11",
      "barangId": "b37",
-     "jumlah": 8500000
+     "jumlah": 8500000,
+     "qty": 377
     },
     {
      "id": "ag-12-b37",
      "bulan": "2026-12",
      "barangId": "b37",
-     "jumlah": 8000000
+     "jumlah": 8000000,
+     "qty": 354
     },
     {
      "id": "ag-11-b38",
      "bulan": "2026-11",
      "barangId": "b38",
-     "jumlah": 3150000
+     "jumlah": 3150000,
+     "qty": 78
     },
     {
      "id": "ag-12-b38",
      "bulan": "2026-12",
      "barangId": "b38",
-     "jumlah": 3450000
+     "jumlah": 3450000,
+     "qty": 85
     },
     {
      "id": "ag-11-b39",
      "bulan": "2026-11",
      "barangId": "b39",
-     "jumlah": 1900000
+     "jumlah": 1900000,
+     "qty": 35
     },
     {
      "id": "ag-12-b39",
      "bulan": "2026-12",
      "barangId": "b39",
-     "jumlah": 2000000
+     "jumlah": 2000000,
+     "qty": 37
     },
     {
      "id": "ag-11-b40",
      "bulan": "2026-11",
      "barangId": "b40",
-     "jumlah": 2450000
+     "jumlah": 2450000,
+     "qty": 95
     },
     {
      "id": "ag-12-b40",
      "bulan": "2026-12",
      "barangId": "b40",
-     "jumlah": 2400000
+     "jumlah": 2400000,
+     "qty": 93
     },
     {
      "id": "ag-11-b41",
      "bulan": "2026-11",
      "barangId": "b41",
-     "jumlah": 6150000
+     "jumlah": 6150000,
+     "qty": 7
     },
     {
      "id": "ag-12-b41",
      "bulan": "2026-12",
      "barangId": "b41",
-     "jumlah": 6750000
+     "jumlah": 6750000,
+     "qty": 8
     },
     {
      "id": "ag-11-b42",
      "bulan": "2026-11",
      "barangId": "b42",
-     "jumlah": 900000
+     "jumlah": 900000,
+     "qty": 6
     },
     {
      "id": "ag-12-b42",
      "bulan": "2026-12",
      "barangId": "b42",
-     "jumlah": 850000
+     "jumlah": 850000,
+     "qty": 6
     },
     {
      "id": "ag-11-b43",
      "bulan": "2026-11",
      "barangId": "b43",
-     "jumlah": 2250000
+     "jumlah": 2250000,
+     "qty": 22
     },
     {
      "id": "ag-12-b43",
      "bulan": "2026-12",
      "barangId": "b43",
-     "jumlah": 2300000
+     "jumlah": 2300000,
+     "qty": 22
     },
     {
      "id": "ag-11-b44",
      "bulan": "2026-11",
      "barangId": "b44",
-     "jumlah": 1100000
+     "jumlah": 1100000,
+     "qty": 59
     },
     {
      "id": "ag-12-b44",
      "bulan": "2026-12",
      "barangId": "b44",
-     "jumlah": 1000000
+     "jumlah": 1000000,
+     "qty": 55
     },
     {
      "id": "ag-11-b45",
      "bulan": "2026-11",
      "barangId": "b45",
-     "jumlah": 31800000
+     "jumlah": 31800000,
+     "qty": 150
     },
     {
      "id": "ag-12-b45",
      "bulan": "2026-12",
      "barangId": "b45",
-     "jumlah": 31400000
+     "jumlah": 31400000,
+     "qty": 148
     },
     {
      "id": "ag-11-b46",
      "bulan": "2026-11",
      "barangId": "b46",
-     "jumlah": 7900000
+     "jumlah": 7900000,
+     "qty": 1124
     },
     {
      "id": "ag-12-b46",
      "bulan": "2026-12",
      "barangId": "b46",
-     "jumlah": 7700000
+     "jumlah": 7700000,
+     "qty": 1095
     }
    ],
    "pengajuan": [
@@ -40860,7 +41224,47 @@
      "metode": "Transfer bank",
      "ref": "RK 02/12 no. 111"
     }
-   ]
+   ],
+   "biaya": [],
+   "akses": {},
+   "peranLabel": {},
+   "menuLabel": {},
+   "log": []
+  }
+ ],
+ "lisensi": [
+  {
+   "kunci": "TKR-7Q2M-APB1",
+   "kode": "apb",
+   "paket": "Lengkap",
+   "maxProyek": 5,
+   "maxUser": 30,
+   "sampai": "2027-10-31",
+   "status": "Terpakai",
+   "tenantId": "t1",
+   "terbit": "2026-10-28"
+  },
+  {
+   "kunci": "TKR-K4D9-MBG1",
+   "kode": "mbg",
+   "paket": "Dasar",
+   "maxProyek": 1,
+   "maxUser": 10,
+   "sampai": "2027-10-31",
+   "status": "Terpakai",
+   "tenantId": "t2",
+   "terbit": "2026-10-30"
+  },
+  {
+   "kunci": "TKR-DEMO-2026",
+   "kode": "dapursejahtera",
+   "paket": "Dasar",
+   "maxProyek": 1,
+   "maxUser": 10,
+   "sampai": "2027-12-31",
+   "status": "Baru",
+   "tenantId": null,
+   "terbit": "2026-12-05"
   }
  ],
  "templates": {
